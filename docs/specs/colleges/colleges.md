@@ -45,16 +45,17 @@ can see which campuses are on it — before signing up or making a profile.
 - `pnpm test:integration` runs the colleges integration tests (`pnpm test`
   does not include `tests/integration/`).
 - With `pnpm dev` running and `pnpm db:seed` applied:
-  `curl -s localhost:3000/api/colleges` lists the three seeded colleges, and
-  `curl -s 'localhost:3000/api/colleges?q=queens'` returns only Queens.
+  `curl -s localhost:3000/api/colleges` lists the 18 seeded colleges, and
+  `curl -s 'localhost:3000/api/colleges?q=queens'` returns only Queens College
+  and Queensborough Community College.
 
 ## Constraints & decisions
 - The seed is the only source of colleges. It upserts each one by a fixed
-  id (`baruch`, `queens`, `lehman`), so running it twice creates no
-  duplicates. College names are not unique in the schema; fixed ids avoid a
-  migration.
-- Seeded colleges: Baruch College (Manhattan), Queens College (Queens),
-  Lehman College (Bronx).
+  short id (e.g. `baruch`, `queens`, `lehman`), so running it twice creates
+  no duplicates. College names are not unique in the schema; fixed ids avoid
+  a migration.
+- Seeded colleges: all 18 CUNY senior and community colleges, each with
+  its borough. Graduate and professional schools are not included.
 - `createdAt` and `updatedAt` are not returned; the list is reference data.
 - No pagination: the list is small and fixed.
 
