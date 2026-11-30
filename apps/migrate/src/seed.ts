@@ -80,6 +80,50 @@ const posts = [
   },
 ];
 
+// Nobody likes their own post here, so every like shows up on someone else's feed.
+const likes = [
+  { studentId: "demo-user", postId: "seed-post-marcus-1" },
+  { studentId: "demo-user", postId: "seed-post-priya-1" },
+  { studentId: "demo-user", postId: "seed-post-marcus-3" },
+  { studentId: "seed-priya", postId: "seed-post-marcus-1" },
+  { studentId: "seed-priya", postId: "seed-post-marcus-3" },
+  { studentId: "seed-marcus", postId: "seed-post-priya-1" },
+  { studentId: "seed-marcus", postId: "seed-post-priya-2" },
+];
+
+// Each comment is a few hours after its post, so "oldest first" is visible.
+// seed-post-marcus-3 gets none: it is from this morning, and a later time could be in the future.
+const comments = [
+  {
+    id: "seed-comment-1",
+    studentId: "seed-priya",
+    postId: "seed-post-marcus-1",
+    content: "I'm at Lehman, but ours was at Public Safety. Ask at the info desk in the lobby.",
+    createdAt: daysAgo(4, 12),
+  },
+  {
+    id: "seed-comment-2",
+    studentId: "demo-user",
+    postId: "seed-post-marcus-1",
+    content: "Same question at Queens. Check your CUNY email first, they sent us a link to upload a photo before pickup.",
+    createdAt: daysAgo(4, 15),
+  },
+  {
+    id: "seed-comment-3",
+    studentId: "demo-user",
+    postId: "seed-post-marcus-2",
+    content: "It only places you in the right math class. Review some algebra the night before and you'll be fine.",
+    createdAt: daysAgo(2, 11),
+  },
+  {
+    id: "seed-comment-4",
+    studentId: "seed-marcus",
+    postId: "seed-post-priya-2",
+    content: "Good call, booking a slot for my econ problem set.",
+    createdAt: daysAgo(1, 18),
+  },
+];
+
 // same "salt:hash" scrypt format as packages/domain — the seed can't import
 // domain (web-only, ADR-0009)
 function hashPassword(password: string) {
@@ -112,6 +156,17 @@ async function main() {
     await prisma.post.upsert({ where: { id }, update: data, create: { id, ...data } });
   }
   console.log(`seed: ${posts.length} posts (Marcus 3, Priya 2, Jane 0)`);
+
+  // a like has no id of its own; (studentId, postId) is its key
+  for (const like of likes) {
+    await prisma.like.upsert({ where: { studentId_postId: like }, update: {}, create: like });
+  }
+  console.log(`seed: ${likes.length} likes`);
+
+  for (const { id, ...data } of comments) {
+    await prisma.comment.upsert({ where: { id }, update: data, create: { id, ...data } });
+  }
+  console.log(`seed: ${comments.length} comments`);
 }
 
 main()
