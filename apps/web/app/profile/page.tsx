@@ -1,24 +1,20 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentUserId } from "@project/auth";
-import { getProfile, listColleges } from "@project/domain";
-import ProfileForm from "@/components/ProfileForm";
-import Loading from "./loading";
 
 export const dynamic = "force-dynamic";
 
-async function ProfileEditor({ userId }: { userId: string }) {
-  const [profile, colleges] = await Promise.all([getProfile(userId), listColleges()]);
-  if (!profile) return <section><h2>Profile not found</h2><p>No profile exists for your current account.</p><a href="/signup">Create an account</a></section>;
-  const { description, linkedin, github, profileUrl, collegeId } = profile;
-  return <ProfileForm initialValues={{ description, linkedin, github, profileUrl, collegeId }} colleges={colleges} />;
-}
-
-// gate before streaming starts — a redirect inside Suspense would arrive after the shell
-export default async function Page() {
+// Placeholder until the profile view page has a spec; editing lives at /profile/edit.
+export default async function ProfilePage() {
   const userId = await currentUserId();
   if (!userId) redirect("/login");
-  return <div>
-    <Suspense fallback={<Loading />}><ProfileEditor userId={userId} /></Suspense>
-  </div>;
+
+  return (
+    <main className="space-y-4">
+      <h1 className="text-2xl font-bold">Your profile</h1>
+      <p>Your profile page is coming soon.</p>
+      <a href="/profile/edit" className="text-blue-600 underline underline-offset-2">
+        Edit profile
+      </a>
+    </main>
+  );
 }

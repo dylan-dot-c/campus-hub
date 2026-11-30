@@ -10,7 +10,10 @@ without creating a duplicate profile or losing edits when a request fails.
 
 ## Where it lives
 
-- `apps/web/app/profile/page.tsx`: loads the current profile and colleges.
+- `apps/web/app/profile/edit/page.tsx`: loads the current profile and colleges
+  (`loading.tsx` and `error.tsx` beside it).
+- `apps/web/app/profile/page.tsx`: a placeholder with an "Edit profile" link
+  until the profile view page has a spec.
 - `apps/web/components/ProfileForm.tsx`: edits and saves profile fields.
 - `apps/web/app/api/profiles/me/route.ts`: `PATCH /api/profiles/me`.
 - `packages/domain/src/schemas/profiles.ts`: `UpdateProfile` validation.
@@ -21,7 +24,7 @@ without creating a duplicate profile or losing edits when a request fails.
 
 ## Behavior
 
-- `/profile` derives identity using `currentUserId()` and loads only that
+- `/profile/edit` derives identity using `currentUserId()` and loads only that
   student's profile, alongside the college reference list, on the server.
   It never loads a Student record or password hash for the form.
 - Existing values populate the form. Null values display as empty inputs.
@@ -54,7 +57,7 @@ without creating a duplicate profile or losing edits when a request fails.
   `INTERNAL_ERROR`. All errors use `{ error: { code, message } }`.
 - Save disables while pending and ignores additional submissions until the
   request finishes. Fields disable during saving. Success shows "Profile
-  saved" and retains the saved values. HTTP and network failures show an
+  saved" and navigates to `/profile`. HTTP and network failures show an
   error and retain edits for retry. A 15-second client timeout also exits
   pending; it cannot guarantee that the server did not commit the update.
 
@@ -74,7 +77,7 @@ stateDiagram-v2
     saving --> saveError: HTTP error, network failure, or timeout
     saveError --> saving: retry
     saveError --> editing: edit
-    saved --> editing: edit
+    saved --> [*]: navigate to /profile
 ```
 
 The read region has a skeleton, a missing-profile message, and an error card
@@ -99,7 +102,8 @@ with inputs, focuses the first invalid field, and announces save feedback.
 - Run `pnpm test`, `pnpm test:integration`, `pnpm typecheck`, and `pnpm build`.
   Tests cover accepted and rejected inputs, persistence, clearing fields,
   unknown colleges, missing profiles, and isolation between two students.
-- With `pnpm dev` and seeded data, edit the current profile, save, and reload;
+- With `pnpm dev` and seeded data, edit the current profile at `/profile/edit`
+  and save; verify you land on `/profile`, then reopen `/profile/edit` and
   verify the values persist and the profile count does not increase.
 - Throttle the network and reload to check the read skeleton. Stop the
   server after loading, then save: edits remain and the form becomes usable.
@@ -121,6 +125,7 @@ with inputs, focuses the first invalid field, and announces save feedback.
 
 ## Out of scope
 
+- The profile view at `/profile`: no spec yet.
 - Authentication implementation, signup changes, and existing-profile backfill.
 - Class standing, uploads, account email changes, deletion, and public-list changes.
 - Optimistic updates: Save waits for persistence before showing success.

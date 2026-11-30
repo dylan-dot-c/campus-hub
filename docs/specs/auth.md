@@ -58,7 +58,7 @@ Email is normalized (trimmed, lowercased), must be at `cuny.edu` or a
 subdomain of it (else 400), and is unique — a duplicate returns 409. The
 password is stored only as a salted scrypt hash, and `passwordHash` never
 appears in a response. A successful signup starts a session exactly as
-sign-in does, and the signup page then navigates to `/profile`. A rejected
+sign-in does, and the signup page then navigates to `/profile/edit`. A rejected
 signup (400 or 409) sets no cookie.
 
 ## Origin check
@@ -75,7 +75,7 @@ than `GET`, `HEAD`, or `OPTIONS`:
 ## Pages
 
 - `/login`: email + password form posting to `POST /api/sessions`; on
-  success it navigates to `/profile`; on 401 it shows one generic error.
+  success it navigates to `/feed`; on 401 it shows one generic error.
 - The root layout's header shows a sign-out button when signed in, and a
   sign-in link when not.
 

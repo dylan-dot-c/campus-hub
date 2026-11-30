@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { UpdateProfile } from "../../../packages/domain/src/schemas/profiles";
 
@@ -20,6 +21,7 @@ const labels: Record<keyof Values, string> = {
 };
 
 export default function ProfileForm({ initialValues, colleges }: Props) {
+  const router = useRouter();
   const [values, setValues] = useState<Values>({
     description: initialValues.description ?? "", linkedin: initialValues.linkedin ?? "",
     github: initialValues.github ?? "", profileUrl: initialValues.profileUrl ?? "",
@@ -72,6 +74,7 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
       }
       setStatus("saved");
       setMessage("Profile saved");
+      router.push("/profile");
     } catch {
       setStatus("error");
       setMessage(controller.signal.aborted
