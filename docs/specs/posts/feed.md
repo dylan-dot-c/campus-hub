@@ -54,8 +54,10 @@ stateDiagram-v2
 
 Arrows tested:
 - `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/feed`.
-- `loading --> hasData`: Sign in as Jane, create a post at `/posts`, then open `/feed`.
-- `loading --> empty`: `pnpm db:reset` + `pnpm db:seed` (no posts), sign in, open `/feed`.
+- `loading --> hasData`: `pnpm db:seed` (Marcus and Priya have 5 posts),
+  sign in as Jane, open `/feed`.
+- `loading --> empty`: `pnpm db:reset`, restart `pnpm dev`, sign up a new
+  student at `/signup` without seeding, sign in, open `/feed`.
 - `loading --> error`: Run `pnpm dev:web` (no database), then reload `/feed`.
 - `error --> loading`: Start `pnpm dev` again, then press Retry.
 
