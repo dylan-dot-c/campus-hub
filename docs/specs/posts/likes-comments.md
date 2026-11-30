@@ -23,6 +23,8 @@ attention each post got and whether you already liked it.
 - `apps/web/app/feed/`: like button and comments section on each post
 - `packages/domain/tests/comment-schema.test.ts`: schema tests
 - `tests/integration/likes-comments.test.ts`: query tests against PGlite
+- `tests/integration/likes-comments-routes.test.ts`: route tests (status
+  codes, error shape, identity from the session only)
 
 ## Behavior
 
@@ -64,6 +66,8 @@ attention each post got and whether you already liked it.
   routes.
 - A body that isn't valid JSON returns 400 `BAD_JSON`.
 - A signed-out request returns 401 `UNAUTHENTICATED`, for all four routes.
+- An unexpected failure returns 500 `INTERNAL_ERROR` with a generic
+  message; database details never reach the client.
 - Every error has the shape `{ error: { code, message } }`.
 
 | Path                     | Method | Input schema  | Error codes                                                     | Scoped by                    |
