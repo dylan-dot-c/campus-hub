@@ -1,13 +1,14 @@
 // no "use client" here, so this runs on the server
 import { listPosts } from "@project/domain";
 
-export async function PostList({userId}: {userId: string}) {
+// writeHref: where "Write your first post" goes — the form on /posts, or /posts from other pages
+export async function PostList({ userId, writeHref = "#title" }: { userId: string; writeHref?: string }) {
   const posts = await listPosts(userId);
 
   if (posts.length === 0) {
     return (
       <p>
-        No posts yet. <a href="#title">Write your first post</a>
+        No posts yet. <a href={writeHref}>Write your first post</a>
       </p>
     );
   }

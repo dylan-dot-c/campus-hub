@@ -17,9 +17,9 @@ export function createProfile(userId: string, input: CreateProfileInput) {
 }
 
 export function updateProfile(userId: string, input: UpdateProfileInput) {
-  const { description, linkedin, github, profileUrl, collegeId } = input;
+  const { name, description, linkedin, github, profileUrl, collegeId } = input;
   return prisma.profile.update({
     where: { studentId: userId },
-    data: { description, linkedin, github, profileUrl, collegeId },
+    data: { name, description, linkedin, github, profileUrl, collegeId },
   });
 }

@@ -8,7 +8,8 @@ Students pick their college from a fixed list, and people browsing the app
 can see which campuses are on it — before signing up or making a profile.
 
 ## Where it lives
-- `packages/domain/src/queries/colleges.ts`: `listColleges`
+- `packages/domain/src/queries/colleges.ts`: `listColleges`, and `getCollege`
+  (one college by id, used by the [profile view](../profiles/view-profile.md))
 - `apps/web/app/api/colleges/route.ts`: `GET /api/colleges`
 - `apps/migrate/src/seed.ts`: seeds the colleges
 - `tests/integration/colleges.test.ts`: query tests against PGlite

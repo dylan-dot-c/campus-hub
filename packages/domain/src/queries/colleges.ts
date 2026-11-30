@@ -10,3 +10,11 @@ export function listColleges(q?: string) {
     orderBy: { name: "asc" },
   });
 }
+
+// one college by id, or null; shared reference data, not scoped by user
+export function getCollege(id: string) {
+  return prisma.college.findUnique({
+    where: { id },
+    select: { id: true, name: true, borough: true },
+  });
+}

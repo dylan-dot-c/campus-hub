@@ -76,8 +76,11 @@ than `GET`, `HEAD`, or `OPTIONS`:
 
 - `/login`: email + password form posting to `POST /api/sessions`; on
   success it navigates to `/feed`; on 401 it shows one generic error.
-- The root layout's header shows a sign-out button when signed in, and a
-  sign-in link when not.
+- The root layout's header shows "Feed" (`/feed`), "Profile" (`/profile`)
+  and a sign-out button when signed in, and only a sign-in link when not.
+- After signup the student lands on `/profile/edit`; saving there goes to
+  `/profile`. `/feed`, `/profile` and `/profile/edit` redirect to `/login`
+  when signed out.
 
 ## Constraints & decisions
 

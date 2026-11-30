@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { UpdateProfile } from "../../../packages/domain/src/schemas/profiles";
 
 type Values = {
+  name: string;
   description: string;
   linkedin: string;
   github: string;
@@ -16,13 +17,14 @@ type Props = {
   colleges: { id: string; name: string }[];
 };
 const labels: Record<keyof Values, string> = {
-  description: "Description", linkedin: "LinkedIn URL", github: "GitHub URL",
+  name: "Name", description: "Description", linkedin: "LinkedIn URL", github: "GitHub URL",
   profileUrl: "Avatar URL", collegeId: "College",
 };
 
 export default function ProfileForm({ initialValues, colleges }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<Values>({
+    name: initialValues.name ?? "",
     description: initialValues.description ?? "", linkedin: initialValues.linkedin ?? "",
     github: initialValues.github ?? "", profileUrl: initialValues.profileUrl ?? "",
     collegeId: initialValues.collegeId ?? "",
@@ -105,6 +107,11 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
       <form ref={form} onSubmit={submit} noValidate className="space-y-4 max-w-4xl border border-gray-300 p-4">
         <fieldset disabled={status === "saving"} className="space-y-4">
           <legend className="sr-only">Profile information</legend>
+          <div>
+            <label htmlFor="name" className="block">Name</label>
+            <input {...fieldProps("name")} type="text" autoComplete="name" />
+            {fieldError("name")}
+          </div>
           <div className="flex justify-between">
             <div className="flex flex-col">
               <label htmlFor="linkedin" className="block">LinkedIn URL</label>

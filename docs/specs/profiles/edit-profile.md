@@ -12,8 +12,8 @@ without creating a duplicate profile or losing edits when a request fails.
 
 - `apps/web/app/profile/edit/page.tsx`: loads the current profile and colleges
   (`loading.tsx` and `error.tsx` beside it).
-- `apps/web/app/profile/page.tsx`: a placeholder with an "Edit profile" link
-  until the profile view page has a spec.
+- `apps/web/app/profile/page.tsx`: the profile view, where a save lands; see
+  [view-profile](view-profile.md).
 - `apps/web/components/ProfileForm.tsx`: edits and saves profile fields.
 - `apps/web/app/api/profiles/me/route.ts`: `PATCH /api/profiles/me`.
 - `packages/domain/src/schemas/profiles.ts`: `UpdateProfile` validation.
@@ -32,8 +32,8 @@ without creating a duplicate profile or losing edits when a request fails.
 - A missing profile displays a not-found state; editing does not create one.
   Missing identity displays a sign-in-required state. Identity currently
   uses the development stub described in [auth](../auth.md).
-- The form uses `description`, `linkedin`, `github`, `profileUrl`, and
-  `collegeId` consistently. College option values are database IDs, with
+- The form uses `name`, `description`, `linkedin`, `github`, `profileUrl`,
+  and `collegeId` consistently. Name is the first field. College option values are database IDs, with
   college names as labels. No selection means no college.
 - The form retains its original heading, bordered layout, field order, and
   blue Save Profile button. Standing is visible but disabled, with an
@@ -43,7 +43,8 @@ without creating a duplicate profile or losing edits when a request fails.
 - Requests contain at least one editable field. Unknown fields, including
   `studentId`, are rejected. Omitted fields are unchanged; null or a trimmed
   empty string clears a field. All supplied strings are trimmed.
-- Description is at most 2,000 characters; it has no minimum length.
+- Name is at most 100 characters and description at most 2,000; neither
+  has a minimum length.
   LinkedIn and GitHub accept HTTP(S) profile URLs on `linkedin.com/in/…`
   (including `www.linkedin.com`) and `github.com/…` (including `www.github.com`)
   respectively. `profileUrl` accepts an HTTP(S) URL without requiring an
@@ -94,6 +95,8 @@ with inputs, focuses the first invalid field, and announces save feedback.
 | PATCH `{ "studentId": "someone-else" }` | 400 VALIDATION; no write |
 | PATCH `{ "collegeId": "unknown-college" }` | 404 NOT_FOUND; no write |
 | PATCH a 2,001-character description | 400 VALIDATION |
+| PATCH `{ "name": "  Ana Ruiz " }` | Saves the name as "Ana Ruiz" |
+| PATCH a 101-character name | 400 VALIDATION |
 | Save fails | Error shown; typed fields retained; Save available again |
 | Reload after a successful save | Persisted values appear |
 
@@ -118,14 +121,15 @@ with inputs, focuses the first invalid field, and announces save feedback.
 - Initial reads happen on the server because identity and initial form
   values are available there. Validation and queries live in the domain
   package, following [monorepo](../monorepo.md).
-- Updating optional profile fields uses the existing schema and adds no
-  dependencies. No migration is needed.
+- `name` is a nullable column added by migration
+  `0004_profile_name.sql`, so existing profiles stay valid with no name.
+  Editing adds no dependencies.
 - The existing public list and empty-profile creation endpoints remain
   described by [profiles](profiles.md); the editing form does not use them.
 
 ## Out of scope
 
-- The profile view at `/profile`: no spec yet.
+- The profile view at `/profile`: see [view-profile](view-profile.md).
 - Authentication implementation, signup changes, and existing-profile backfill.
 - Class standing, uploads, account email changes, deletion, and public-list changes.
 - Optimistic updates: Save waits for persistence before showing success.

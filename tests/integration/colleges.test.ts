@@ -5,12 +5,13 @@ import { describe, it, expect, beforeAll } from "vitest";
 type PrismaClient = import("@project/db").PrismaClient;
 let prisma: PrismaClient;
 let listColleges: typeof import("../../packages/domain/src/queries/colleges").listColleges;
+let getCollege: typeof import("../../packages/domain/src/queries/colleges").getCollege;
 
 beforeAll(async () => {
   process.env.PGLITE_DATA_DIR = "memory://";
   delete process.env.DATABASE_URL;
   prisma = (await import("@project/db")).prisma;
-  ({ listColleges } = await import("../../packages/domain/src/queries/colleges"));
+  ({ listColleges, getCollege } = await import("../../packages/domain/src/queries/colleges"));
 
   await prisma.college.createMany({
     data: [
@@ -44,5 +45,15 @@ describe("listColleges", () => {
 
   it("returns an empty list when nothing matches", async () => {
     expect(await names("harvard")).toEqual([]);
+  });
+});
+
+describe("getCollege", () => {
+  it("returns one college's id, name and borough", async () => {
+    expect(await getCollege("queens")).toEqual({ id: "queens", name: "Queens College", borough: "Queens" });
+  });
+
+  it("returns null for an unknown id", async () => {
+    expect(await getCollege("harvard")).toBeNull();
   });
 });

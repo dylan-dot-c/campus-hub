@@ -27,7 +27,7 @@ Profiles provide a student-keyed place for personal and college information. The
 - `GET /api/profiles` is public and returns `{ "profiles": [...] }` with every profile ordered by `createdAt` ascending. It does not filter by student or paginate results.
 - `POST /api/profiles` resolves the current identity and creates a profile associated with that student's ID. The `Profile.studentId` primary key allows at most one profile per student, and the referenced `Student` row must exist.
 - Identity comes from the session cookie only; see [auth](../auth.md).
-- A successful `POST` returns 201 with `{ "profile": ... }`. The created profile has no profile fields set; `description`, `linkedin`, `github`, `profileUrl`, and `collegeId` are nullable in the data model.
+- A successful `POST` returns 201 with `{ "profile": ... }`. The created profile has no profile fields set; `name`, `description`, `linkedin`, `github`, `profileUrl`, and `collegeId` are nullable in the data model.
 - `CreateProfile` is `z.object({})`: an empty JSON object is valid, and unrecognized object properties are stripped. The endpoint therefore does not currently accept profile field values for creation.
 - Malformed JSON returns 400 with `{ "error": { "code": "BAD_JSON", "message": "Body must be valid JSON" } }`. Valid JSON that is not an object returns 400 with code `VALIDATION`.
 - A signed-out `POST` returns 401 `UNAUTHENTICATED`.
