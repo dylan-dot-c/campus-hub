@@ -1,5 +1,6 @@
 import { currentUserId } from "@project/auth";
 import { Post, listPosts, createPost } from "@project/domain";
+import { log } from "@project/log";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function GET() {
   if (!userId) return unauthenticated();
 
   const post = await listPosts(userId);
+  log.info({ userId, count: post.length }, "posts listed");
   return Response.json({ post });
 }
 
