@@ -1,5 +1,7 @@
 // no "use client" here, so this runs on the server
 import { listFeed } from "@project/domain";
+import { Comments } from "./Comments";
+import { LikeButton } from "./LikeButton";
 
 export async function FeedList({ userId }: { userId: string }) {
   const posts = await listFeed(userId);
@@ -13,11 +15,16 @@ export async function FeedList({ userId }: { userId: string }) {
   }
 
   return (
-    <ul>
+    <ul className="space-y-6">
       {posts.map((post) => (
-        <li key={post.id}>
+        <li key={post.id} className="space-y-2">
           <h2>{post.title}</h2>
+          <p className="text-sm text-neutral-600">by {post.author.name}</p>
           <p>{post.content}</p>
+          <div className="flex items-start gap-3">
+            <LikeButton postId={post.id} initialLiked={post.likedByMe} initialCount={post.likeCount} />
+          </div>
+          <Comments postId={post.id} initialCount={post.commentCount} />
         </li>
       ))}
     </ul>

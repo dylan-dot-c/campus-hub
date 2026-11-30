@@ -29,8 +29,9 @@ their own posts. The feed puts every student's posts on one page.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
-- The `/feed` page shows the same list: title as a heading, then content.
-  It has no compose form; students write posts at `/posts`.
+- The `/feed` page shows the same list: title as a heading, "by <author
+  name>", then content, a like button and comments. It has no form for new
+  posts; students write posts at `/posts`.
 - A signed-out visit to `/feed` redirects to `/login`.
 - Every error has the shape `{ error: { code, message } }`.
 
@@ -54,7 +55,7 @@ stateDiagram-v2
 | State | What the user sees |
 |---|---|
 | `loading` | A grey skeleton of three post cards. |
-| `hasData` | One list item per post, newest first: title as a heading, then content. |
+| `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
 | `empty` | "No posts yet" and a "Write a post" link to `/posts`. |
 | `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
 

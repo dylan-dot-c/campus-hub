@@ -20,7 +20,8 @@ attention each post got and whether you already liked it.
   by comments and the feed
 - `apps/web/app/api/posts/[id]/like/route.ts`: `PUT` and `DELETE`
 - `apps/web/app/api/posts/[id]/comments/route.ts`: `GET` and `POST`
-- `apps/web/app/feed/`: like button and comments section on each post
+- `apps/web/app/feed/`: on each post in `FeedList.tsx`, `LikeButton.tsx`,
+  `Comments.tsx` (toggle, list, loading and error) and `CommentForm.tsx`
 - `packages/domain/tests/comment-schema.test.ts`: schema tests
 - `tests/integration/likes-comments.test.ts`: query tests against PGlite
 - `tests/integration/likes-comments-routes.test.ts`: route tests (status
@@ -106,7 +107,9 @@ stateDiagram-v2
 | `error` | The count and pressed state go back to what they were, and an alert says "Couldn't save your like. Try again." |
 
 The count changes only after the server answers; there is no optimistic
-update. The request times out after 10 s, like the post form.
+update. The request times out after 10 s, like the post form. A 401 or 404
+shows the API's message ("Sign in first", "Post not found") instead of the
+generic one. The alert region is always in the page, like the post form's.
 
 Arrows tested:
 - `[*] --> notLiked`: Open `/feed` as Jane after `pnpm db:seed`.
@@ -160,7 +163,10 @@ stateDiagram-v2
 
 The form has a labeled "Comment" textarea and a "Post comment" button that
 uses `aria-disabled` like the post form. Errors go in an always-present
-`role="alert"` region. Typed text is kept after any error.
+`role="alert"` region. Typed text is kept after any error. On a timeout the
+alert reads "Not sure that saved. Close and reopen comments to check."
+Every open of the comments section fetches the list again, and the count
+on the button updates to match.
 
 Arrows tested:
 - `closed --> loading --> hasData`: After seeding, open comments on a post
