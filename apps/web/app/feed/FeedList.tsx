@@ -1,8 +1,8 @@
 // no "use client" here, so this runs on the server
 import { listFeed } from "@project/domain";
 
-export async function FeedList() {
-  const posts = await listFeed();
+export async function FeedList({ userId }: { userId: string }) {
+  const posts = await listFeed(userId);
 
   if (posts.length === 0) {
     return (

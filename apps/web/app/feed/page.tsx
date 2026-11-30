@@ -13,7 +13,7 @@ export default async function FeedPage() {
     <>
       <h1>Feed</h1>
       <Suspense fallback={<FeedListSkeleton />}>
-        <FeedList />
+        <FeedList userId={userId} />
       </Suspense>
     </>
   );

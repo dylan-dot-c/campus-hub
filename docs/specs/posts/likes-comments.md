@@ -14,7 +14,10 @@ attention each post got and whether you already liked it.
 - `packages/domain/src/schemas/comment.ts`: `CreateComment` Zod schema
 - `packages/domain/src/queries/likes.ts`: `likePost`, `unlikePost`
 - `packages/domain/src/queries/comments.ts`: `listComments`, `createComment`
-- `packages/domain/src/queries/posts.ts`: `listFeed` adds counts and `likedByMe`
+- `packages/domain/src/queries/posts.ts`: `listFeed` adds the author's name,
+  counts and `likedByMe`
+- `packages/domain/src/queries/author.ts`: author name and fallback, shared
+  by comments and the feed
 - `apps/web/app/api/posts/[id]/like/route.ts`: `PUT` and `DELETE`
 - `apps/web/app/api/posts/[id]/comments/route.ts`: `GET` and `POST`
 - `apps/web/app/feed/`: like button and comments section on each post
@@ -51,9 +54,10 @@ attention each post got and whether you already liked it.
   allowed because this spec says so (see AGENTS.md ground rules).
 
 ### Feed
-- Each post in `GET /api/feed` also has `likeCount`, `commentCount` and
-  `likedByMe` (whether the current student liked it). Order and the limit
-  of 50 are unchanged ([feed](feed.md)).
+- Each post in `GET /api/feed` also has `author: { name }` (same name and
+  fallback as comments), `likeCount`, `commentCount` and `likedByMe`
+  (whether the current student liked it). Order and the limit of 50 are
+  unchanged ([feed](feed.md)).
 
 ### Errors
 - A post id that doesn't exist returns 404 `NOT_FOUND`, for all four
@@ -200,6 +204,10 @@ Arrows tested:
   without a mouse.
 
 ## Constraints & decisions
+- `likePost`, `unlikePost`, `listComments` and `createComment` return
+  `null` for an unknown post; the routes turn that into 404 `NOT_FOUND`.
+  `createComment` parses `CreateComment` itself, so no caller can skip the
+  trim, empty and 500-character rules.
 - One like per student per post is enforced by the database: `Like` has a
   composite primary key `(studentId, postId)`. Liking is an upsert and
   unliking is `deleteMany`, so repeated calls can't fail or duplicate.
