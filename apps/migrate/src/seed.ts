@@ -29,9 +29,9 @@ const colleges = [
 
 // sign in at /login as jane.doe@qc.cuny.edu / demo-password
 const students = [
-  { id: "demo-user", email: "jane.doe@qc.cuny.edu", password: "demo-password", collegeId: "queens" },
-  { id: "seed-marcus", email: "marcus.lee@baruch.cuny.edu", password: "password123", collegeId: "baruch" },
-  { id: "seed-priya", email: "priya.shah@lehman.cuny.edu", password: "password123", collegeId: "lehman" },
+  { id: "demo-user", name: "Jane Doe", email: "jane.doe@qc.cuny.edu", password: "demo-password", collegeId: "queens" },
+  { id: "seed-marcus", name: "Marcus Lee", email: "marcus.lee@baruch.cuny.edu", password: "password123", collegeId: "baruch" },
+  { id: "seed-priya", name: "Priya Shah", email: "priya.shah@lehman.cuny.edu", password: "password123", collegeId: "lehman" },
 ];
 
 const daysAgo = (days: number, hour: number) => {
@@ -93,17 +93,17 @@ async function main() {
   }
   console.log(`seed: ${colleges.length} CUNY colleges`);
 
-  for (const { id, email, password, collegeId } of students) {
+  for (const { id, name, email, password, collegeId } of students) {
     await prisma.student.upsert({
       where: { id },
       update: {},
       create: { id, email, passwordHash: hashPassword(password) },
     });
-    // collegeId in update too, so re-running fixes existing profiles
+    // name and collegeId in update too, so re-running fixes existing profiles
     await prisma.profile.upsert({
       where: { studentId: id },
-      update: { collegeId },
-      create: { studentId: id, collegeId },
+      update: { name, collegeId },
+      create: { studentId: id, name, collegeId },
     });
   }
   console.log(`seed: ${students.length} students with profiles (${students.map((s) => s.email).join(", ")})`);

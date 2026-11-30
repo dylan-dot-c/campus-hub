@@ -27,9 +27,9 @@ const request = (body: unknown) => new Request("http://localhost/api/profiles/me
 describe("profile editing endpoint", () => {
   it("persists all fields for the current student without adding a profile", async () => {
     identity.id = "profile-owner";
-    const response = await patch(request({ description: " Updated ", linkedin: "https://linkedin.com/in/ana", github: "https://github.com/ana", profileUrl: "https://example.test/avatar", collegeId: "profile-college" }));
+    const response = await patch(request({ name: " Ana Ruiz ", description: " Updated ", linkedin: "https://linkedin.com/in/ana", github: "https://github.com/ana", profileUrl: "https://example.test/avatar", collegeId: "profile-college" }));
     expect(response.status).toBe(200);
-    expect(await getProfile(identity.id)).toMatchObject({ description: "Updated", linkedin: "https://linkedin.com/in/ana", github: "https://github.com/ana", profileUrl: "https://example.test/avatar", collegeId: "profile-college" });
+    expect(await getProfile(identity.id)).toMatchObject({ name: "Ana Ruiz", description: "Updated", linkedin: "https://linkedin.com/in/ana", github: "https://github.com/ana", profileUrl: "https://example.test/avatar", collegeId: "profile-college" });
     expect(await prisma.profile.count()).toBe(2);
     expect((await getProfile("profile-other"))?.description).toBe("Private edits");
     expect(await response.json()).not.toHaveProperty("profile.student");

@@ -42,6 +42,7 @@ model Session {
 
 model Profile {
   studentId   String   @id
+  name        String?
   description String?
   linkedin    String?
   github      String?

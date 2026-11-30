@@ -34,8 +34,8 @@ export function SignupForm() {
         body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
-        // signup signed us in — go straight to the app
-        router.push("/profile");
+        // signup signed us in — the new profile is empty, so open the editor
+        router.push("/profile/edit");
         router.refresh();
       } else {
         const data = await res.json().catch(() => null);

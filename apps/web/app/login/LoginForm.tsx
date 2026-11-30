@@ -32,7 +32,7 @@ export function LoginForm() {
         body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
-        router.push("/profile");
+        router.push("/feed");
         router.refresh(); // the layout header re-reads the session
       } else {
         const data = await res.json().catch(() => null);
