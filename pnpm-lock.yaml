@@ -143,6 +143,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@azure/storage-blob':
+        specifier: ^12.26.0
+        version: 12.33.0(supports-color@8.1.1)
       '@project/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -2998,7 +3001,7 @@ snapshots:
   '@azure/core-rest-pipeline@1.16.3(supports-color@8.1.1)':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-auth': 1.7.2(supports-color@8.1.1)
+      '@azure/core-auth': 1.11.0(supports-color@8.1.1)
       '@azure/core-tracing': 1.4.0
       '@azure/core-util': 1.14.0(supports-color@8.1.1)
       '@azure/logger': 1.4.0(supports-color@8.1.1)

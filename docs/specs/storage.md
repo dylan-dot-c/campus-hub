@@ -20,7 +20,9 @@ to `UseDevelopmentStorage=true`, which connects to Azurite at `127.0.0.1:10000`
 (blob) and `127.0.0.1:10001` (queue). No code branches on `isLocal`.
 
 ### Blob adapter (`packages/services/src/storage.ts`)
-- Container: `attachments`.
+- Container: `attachments` (exported as `CONTAINER`). The worker creates it
+  with `createIfNotExists` on every start; if that fails it logs a warning
+  and keeps running, and uploads answer 503 until the container exists.
 - `uploadAttachment(entityId, filename, contentType, data)` → blob name.
 - `downloadAttachment(blobName)` → `{ data, contentType }` or null.
 - `safeBlobName(entityId, filename)` sanitizes the user filename and namespaces

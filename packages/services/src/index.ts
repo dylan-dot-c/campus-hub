@@ -9,5 +9,6 @@ export {
   storageAvailable,
   safeBlobName,
   MAX_ATTACHMENT_BYTES,
+  CONTAINER,
 } from "./storage";
 export { stagePayload, onStage } from "./notify";
