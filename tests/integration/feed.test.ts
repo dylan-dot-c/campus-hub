@@ -50,7 +50,7 @@ describe("listFeed", () => {
     await prisma.post.create({ data: { studentId: "jane", title: "Hi", content: "There" } });
     const [post] = await listFeed("sam");
     expect(Object.keys(post!).sort()).toEqual([
-      "author", "commentCount", "content", "createdAt", "id", "likeCount", "likedByMe", "title",
+      "author", "commentCount", "content", "createdAt", "id", "likeCount", "likedByMe", "photoUrl", "title",
     ]);
     expect(post!.author).toEqual({ name: "Jane Doe" });
     const json = JSON.stringify(post);

@@ -21,6 +21,8 @@ Order: "newest first," so the feed has a clear order.
   `error.tsx` (retry card when the list can't load)
 - `packages/domain/tests/post-schema.test.ts`: schema tests
 - `tests/integration/post-photo.test.ts`: create-with-photo route tests
+- `apps/web/app/api/photos/[...name]/route.ts`: `GET /api/photos/<blob name>`
+- `tests/integration/photos.test.ts`: photo route tests
 
 
 ## Behavior
@@ -43,6 +45,15 @@ Order: "newest first," so the feed has a clear order.
 - If blob storage is unreachable, or the upload fails, the request returns
   503 `STORAGE_UNAVAILABLE` and no post is left behind.
 - Posts without a photo have `photo: null`.
+- `GET /api/photos/<postId>/<file>` sends a post's photo back to any
+  signed-in student, with the content type stored at upload,
+  `X-Content-Type-Options: nosniff` and `Cache-Control: private`. The route
+  is a catch-all because the blob name contains a slash; the segments are
+  joined with `/`.
+- The photo route returns 401 `UNAUTHENTICATED` when signed out, and 404
+  `NOT_FOUND` when no post has that photo name or storage no longer has
+  the file. Photos are a public social read for signed-in students,
+  allowed because this spec says so.
 - A signed-out request returns 401 `UNAUTHENTICATED`.
 - A student never sees another student's posts through this endpoint.
 - The `/posts` page shows the form, then the current student's posts newest
@@ -56,6 +67,7 @@ Order: "newest first," so the feed has a clear order.
 |------------|--------|--------------|---------------------------------------------------|-----------|
 | /api/posts | GET    | none         | 401 UNAUTHENTICATED                               | studentId |
 | /api/posts | POST   | CreatePost, PostPhoto | 400 BAD_JSON, 400 VALIDATION, 401 UNAUTHENTICATED, 503 STORAGE_UNAVAILABLE | studentId |
+| /api/photos/[...name] | GET | none | 401 UNAUTHENTICATED, 404 NOT_FOUND | none (signed-in only; post photos only) |
 
 ## UI states
 
@@ -155,6 +167,10 @@ sends a request.
 | POST form data: title + a 5 MB + 1 byte `image/png` | 400 `VALIDATION`, same message; exactly 5 MB is accepted |
 | POST form data: title only, or an empty file input | 201, `photo: null` |
 | POST with a photo while Azurite is down | 503 `STORAGE_UNAVAILABLE`; no post saved |
+| GET `/api/photos/p1/quad.png`, signed in, `p1` has that photo | 200, the bytes, `Content-Type: image/png` |
+| GET `/api/photos/p1/nope.png` | 404 `NOT_FOUND` |
+| GET a blob that exists but no post uses | 404 `NOT_FOUND` |
+| GET `/api/photos/...` signed out | 401 `UNAUTHENTICATED` |
 | GET as a different student | 200, empty list |
 
 ## Verify
@@ -183,13 +199,16 @@ sends a request.
   blob may linger if saving its name fails ([storage](../storage.md)).
 - `PostPhoto` takes the size limit as an argument so it always matches
   `MAX_ATTACHMENT_BYTES`; domain does not import services.
+- The photo route serves only names saved in some post's `photo`
+  (`isPostPhoto`), so it can't be used to read any other blob in the
+  `attachments` container.
 - A post needs a real student behind it (foreign key to `Student`); a
   session always belongs to one ([auth](../auth.md)).
 
 ## Out of scope
 - Editing, deleting, or viewing a single post: no spec yet.
-- Choosing a photo in the `/posts` form, serving photos, and showing them
-  in the feed: not built yet.
+- Choosing a photo in the `/posts` form and showing photos on `/feed`: not
+  built yet.
 - Photos on comments: comments never have photos.
 - A shared feed of everyone's posts: see [feed.md](feed.md).
 - Pagination: no spec yet. (returning a list in chunks).

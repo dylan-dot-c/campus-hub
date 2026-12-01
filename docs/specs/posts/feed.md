@@ -16,13 +16,16 @@ their own posts. The feed puts every student's posts on one page.
   list, rendered on the server, plus `FeedListSkeleton` for loading),
   `error.tsx` (retry card when the list can't load)
 - `tests/integration/feed.test.ts`: `listFeed` tests
+- `tests/integration/photos.test.ts`: `photoUrl` in the feed and the photo route
 
 ## Behavior
 - `GET /api/feed` returns the 50 newest posts from all students, newest
   first, as `{ posts: [...] }`.
-- Each post has only `id`, `title`, `content`, `createdAt`,
+- Each post has only `id`, `title`, `content`, `createdAt`, `photoUrl`,
   `author: { name }`, and `likeCount`, `commentCount` and `likedByMe`
   ([likes and comments](likes-comments.md)).
+- `photoUrl` is `/api/photos/<blob name>` for a post with a photo
+  ([posts](posts.md)), or `null`. The raw `photo` blob name is not returned.
 - `author.name` is the author's profile `name`, or "CUNY student" when it is
   empty or there is no profile. No other student data (id, email, the rest
   of the profile) is returned.
@@ -75,7 +78,9 @@ Arrows tested:
 | Jane and Sam each have posts; Sam's is newer | 200, Sam's post first, then Jane's |
 | 51 posts exist | 200, the 50 newest; the oldest is left out |
 | No posts exist | 200, `{ "posts": [] }` |
-| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt`, `author`, `likeCount`, `commentCount`, `likedByMe`; `author` has only `name` |
+| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt`, `photoUrl`, `author`, `likeCount`, `commentCount`, `likedByMe`; `author` has only `name` |
+| Post with photo `p1/quad.png` | `photoUrl` is `/api/photos/p1/quad.png` |
+| Post without a photo | `photoUrl` is `null` |
 | Author's profile has no name | `author.name` is "CUNY student" |
 | Signed out | 401 `UNAUTHENTICATED` |
 
