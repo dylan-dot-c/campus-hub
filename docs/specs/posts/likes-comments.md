@@ -236,5 +236,5 @@ Arrows tested:
 - Editing or deleting comments: no spec yet.
 - Seeing who liked a post, or replies to comments: no spec yet.
 - Paging comments: all of a post's comments load at once. No spec yet.
-- Likes and comments on `/posts` and `/profile`: those lists don't show them yet.
+- Likes and comments on `/profile`: that list doesn't show them yet.
 - Notifications and rate limiting: no spec yet.

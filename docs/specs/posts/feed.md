@@ -12,6 +12,7 @@ their own posts. The feed puts every student's posts on one page.
 - `packages/domain/src/queries/author.ts`: the author's name, with the
   "CUNY student" fallback
 - `apps/web/app/api/feed/route.ts`: `GET /api/feed`
+- `apps/web/app/posts/Post.tsx`: the create-post form at the top of the page
 - `apps/web/app/feed/`: the `/feed` page: `page.tsx`, `FeedList.tsx` (the
   list, rendered on the server, plus `FeedListSkeleton` for loading),
   `error.tsx` (retry card when the list can't load)
@@ -32,9 +33,10 @@ their own posts. The feed puts every student's posts on one page.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
-- The `/feed` page shows the same list: title as a heading, "by <author
-  name>", then content, a like button and comments. It has no form for new
-  posts; students write posts at `/posts`.
+- The `/feed` page starts with the create-post form ([posts](posts.md)),
+  then shows the same list: title as a heading, "by <author name>", then
+  content, a like button and comments. After a post is created the list
+  refreshes without a full page reload and the new post is at the top.
 - A signed-out visit to `/feed` redirects to `/login`.
 - Every error has the shape `{ error: { code, message } }`.
 
@@ -59,12 +61,15 @@ stateDiagram-v2
 |---|---|
 | `loading` | A grey skeleton of three post cards. |
 | `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, the photo if there is one, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
+| `empty` | "No posts yet" and a "Write the first post" link that moves focus to the form's Title field. |
+| `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
 
 A post's photo is an `<img>` of `photoUrl`, full card width, at most 400px
 tall, `object-fit: cover`, rounded corners, `loading="lazy"`, with the post
 title as its alt text. Comments never have photos.
-| `empty` | "No posts yet" and a "Write a post" link to `/posts`. |
-| `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
+
+The create-post form sits above the list in every state; its own states are
+in [posts](posts.md#writing-the-post-form).
 
 Arrows tested:
 - `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/feed`.
@@ -74,6 +79,8 @@ Arrows tested:
   student at `/signup` without seeding, sign in, open `/feed`.
 - `loading --> error`: Run `pnpm dev:web` (no database), then reload `/feed`.
 - `error --> loading`: Start `pnpm dev` again, then press Retry.
+- New post: type a title in the form at the top and press Post; the post
+  appears at the top of the list without a full page reload.
 
 ## Examples
 
@@ -109,5 +116,5 @@ Arrows tested:
 ## Out of scope
 - Author photo or a link to the author's profile: no spec yet.
 - Pagination: no spec yet.
-- Writing, editing or deleting posts: [posts.md](posts.md) owns writing;
-  editing and deleting have no spec yet.
+- Editing or deleting posts: no spec yet. Writing is owned by
+  [posts.md](posts.md); this page only shows its form.

@@ -1,5 +1,6 @@
 // no "use client" here, so this runs on the server
 import { listFeed } from "@project/domain";
+import { PostImage } from "../posts/PostImage";
 import { Comments } from "./Comments";
 import { LikeButton } from "./LikeButton";
 
@@ -9,7 +10,7 @@ export async function FeedList({ userId }: { userId: string }) {
   if (posts.length === 0) {
     return (
       <p>
-        No posts yet. <a href="/posts">Write a post</a>
+        No posts yet. <a href="#title">Write the first post</a>
       </p>
     );
   }
@@ -21,10 +22,7 @@ export async function FeedList({ userId }: { userId: string }) {
           <h2>{post.title}</h2>
           <p className="text-sm text-neutral-600">by {post.author.name}</p>
           <p>{post.content}</p>
-          {/* plain <img>: the photo comes from our own /api/photos route, which needs the session cookie */}
-          {post.photoUrl && (
-            <img src={post.photoUrl} alt={post.title} loading="lazy" className="max-h-[400px] w-full rounded-lg object-cover" />
-          )}
+          <PostImage photoUrl={post.photoUrl} title={post.title} />
           <div className="flex items-start gap-3">
             <LikeButton postId={post.id} initialLiked={post.likedByMe} initialCount={post.likeCount} />
           </div>

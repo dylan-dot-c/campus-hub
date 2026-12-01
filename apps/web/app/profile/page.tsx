@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentUserId } from "@project/auth";
 import { getCollege, getProfile } from "@project/domain";
+import { MAX_ATTACHMENT_BYTES } from "@project/services";
+import { Post } from "../posts/Post";
 import { PostList, PostListSkeleton } from "../posts/PostList";
 
 export const dynamic = "force-dynamic";
@@ -64,9 +66,11 @@ export default async function ProfilePage() {
       <Suspense fallback={<ProfileDetailsSkeleton />}>
         <ProfileDetails userId={userId} />
       </Suspense>
+      {/* /profile is always the signed-in student's own profile, so the form always shows */}
+      <Post maxPhotoBytes={MAX_ATTACHMENT_BYTES} />
       <h2 className="text-xl font-bold">Your posts</h2>
       <Suspense fallback={<PostListSkeleton />}>
-        <PostList userId={userId} writeHref="/posts" />
+        <PostList userId={userId} />
       </Suspense>
     </main>
   );
