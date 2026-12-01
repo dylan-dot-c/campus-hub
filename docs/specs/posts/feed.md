@@ -58,7 +58,11 @@ stateDiagram-v2
 | State | What the user sees |
 |---|---|
 | `loading` | A grey skeleton of three post cards. |
-| `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
+| `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, the photo if there is one, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
+
+A post's photo is an `<img>` of `photoUrl`, full card width, at most 400px
+tall, `object-fit: cover`, rounded corners, `loading="lazy"`, with the post
+title as its alt text. Comments never have photos.
 | `empty` | "No posts yet" and a "Write a post" link to `/posts`. |
 | `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
 

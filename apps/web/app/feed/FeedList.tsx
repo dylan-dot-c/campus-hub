@@ -21,6 +21,10 @@ export async function FeedList({ userId }: { userId: string }) {
           <h2>{post.title}</h2>
           <p className="text-sm text-neutral-600">by {post.author.name}</p>
           <p>{post.content}</p>
+          {/* plain <img>: the photo comes from our own /api/photos route, which needs the session cookie */}
+          {post.photoUrl && (
+            <img src={post.photoUrl} alt={post.title} loading="lazy" className="max-h-[400px] w-full rounded-lg object-cover" />
+          )}
           <div className="flex items-start gap-3">
             <LikeButton postId={post.id} initialLiked={post.likedByMe} initialCount={post.likeCount} />
           </div>

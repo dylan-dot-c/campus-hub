@@ -115,9 +115,11 @@ stateDiagram-v2
     ready --> posting: submit
     empty --> error: submit (title only spaces)
     posting --> empty: 201 · clear + refresh (new post appears in the list)
-    posting --> error: 400 (shows API error message)
+    empty --> error: pick a photo that is not JPG/PNG/WebP or is over 5 MB
+    ready --> error: pick a photo that is not JPG/PNG/WebP or is over 5 MB
+    posting --> error: 400 or 503 (shows API error message)
     posting --> error: network fail (catch)
-    posting --> error: no answer in 10 s (timeout)
+    posting --> error: no answer in 10 s, or 30 s with a photo (timeout)
     error --> ready: type title
     error --> empty: erase title
     error --> posting: submit
@@ -138,9 +140,24 @@ Arrows tested:
   profile with 15000 ms latency, then submit; after 10 s the alert reads
   "Not sure that saved. Check your posts below.", the inputs are kept, and
   the list reloads so it shows whether the post was saved after all.
+- `ready --> error` (photo): Pick a GIF, or a photo over 5 MB; the alert
+  reads "Photo must be a JPG, PNG or WebP under 5 MB." before anything is
+  sent, and no preview is shown. (The file picker only offers JPG, PNG and
+  WebP; choose "All files" to pick a GIF.)
+- `posting --> error` (503): Stop Azurite (or run `pnpm dev:web`), then
+  submit with a photo; the alert shows the API's storage message and the
+  inputs are kept.
 - `error --> ready`: After an error, type a non-whitespace title.
 - `error --> empty`: After an error, erase the title or replace it with whitespace.
 - `error --> posting`: After an error, submit again.
+
+The form sends multipart `FormData` (`title`, `content`, and `photo` when
+one is picked). The optional "Photo" file input accepts
+`image/jpeg,image/png,image/webp`. A valid pick shows a small square preview
+with a "Remove" button that clears it. The browser checks the type and size
+with the same `PostPhoto` schema and the same `MAX_ATTACHMENT_BYTES`
+(passed in from `page.tsx`) before uploading; the server check is the real
+one. After a 201 the photo is cleared with the other fields.
 
 The error message sits in a `role="alert"` region that is always in the
 page, so screen readers announce it each time the form enters `error`.
@@ -207,8 +224,8 @@ sends a request.
 
 ## Out of scope
 - Editing, deleting, or viewing a single post: no spec yet.
-- Choosing a photo in the `/posts` form and showing photos on `/feed`: not
-  built yet.
+- Showing photos in the student's own list on `/posts` and on `/profile`:
+  not built yet; photos show on [the feed](feed.md).
 - Photos on comments: comments never have photos.
 - A shared feed of everyone's posts: see [feed.md](feed.md).
 - Pagination: no spec yet. (returning a list in chunks).
