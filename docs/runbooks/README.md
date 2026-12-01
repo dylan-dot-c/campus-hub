@@ -29,6 +29,7 @@ Start from [`_template.md`](_template.md).
 
 ## Index
 
-| Runbook | When |
-|---|---|
-| _(none yet — the first arrives with the deploy machinery)_ | |
+| Runbook                                         | When                                                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [provision-production](provision-production.md) | Standing up production from nothing: first deploy, or a rebuild after losing the resource group |
+| [rollback-bad-deploy](rollback-bad-deploy.md)   | A deploy passed its readiness probe, took traffic, and broke something                          |
