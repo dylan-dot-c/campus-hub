@@ -8,14 +8,19 @@ Who can see it: "signed-in students." A signed-out visitor shouldn't see the fee
 Order: "newest first," so the feed has a clear order.
 
 ## Where it lives
-- `packages/domain/src/schemas/post.ts`: `Post` Zod schema
-- `packages/domain/src/queries/posts.ts`: `listPosts`, `createPost`
+- `packages/domain/src/schemas/post.ts`: `Post` and `PostPhoto` Zod schemas
+- `packages/domain/src/queries/posts.ts`: `listPosts`, `createPost`,
+  `setPostPhoto`, `discardPost`
+- `packages/services/src/storage.ts`: `uploadAttachment`,
+  `storageAvailable`, `MAX_ATTACHMENT_BYTES` (see [storage](../storage.md))
+- `packages/db/prisma/migrations/0006_post_photo.sql`: the `photo` column
 - `apps/web/app/api/posts/route.ts`: `GET` and `POST /api/posts`
 - `apps/web/app/posts/`: the `/posts` page: `Post.tsx` (form),
   `PostList.tsx` (the student's own posts, rendered on the server, plus
   `PostListSkeleton` for loading),
   `error.tsx` (retry card when the list can't load)
 - `packages/domain/tests/post-schema.test.ts`: schema tests
+- `tests/integration/post-photo.test.ts`: create-with-photo route tests
 
 
 ## Behavior
@@ -23,8 +28,21 @@ Order: "newest first," so the feed has a clear order.
 - `POST /api/posts` creates a post owned by the current student.
 - The owner (`studentId`) always comes from the signed-in student, never from
   the request body.
-- A body that isn't valid JSON returns 400 `BAD_JSON`.
+- The body is JSON (`title`, `content`) or multipart form data (`title`,
+  `content`, and an optional `photo` file). A body that can't be read as
+  either returns 400 `BAD_JSON`.
 - A body that fails `CreatePost` returns 400 `VALIDATION`.
+- A post has at most one photo. A photo must be `image/jpeg`, `image/png` or
+  `image/webp` and at most `MAX_ATTACHMENT_BYTES` (5 MB); otherwise 400
+  `VALIDATION` "Photo must be a JPG, PNG or WebP under 5 MB." and nothing is
+  saved. An empty file input counts as no photo.
+- With a photo, the post is created first, then the file is uploaded with
+  `uploadAttachment(post.id, filename, type, bytes)` and the returned blob
+  name is saved in `post.photo`. The bytes never go in the database
+  ([ADR-0006](../../adr/0006-blob-storage.md)).
+- If blob storage is unreachable, or the upload fails, the request returns
+  503 `STORAGE_UNAVAILABLE` and no post is left behind.
+- Posts without a photo have `photo: null`.
 - A signed-out request returns 401 `UNAUTHENTICATED`.
 - A student never sees another student's posts through this endpoint.
 - The `/posts` page shows the form, then the current student's posts newest
@@ -37,7 +55,7 @@ Order: "newest first," so the feed has a clear order.
 | Path       | Method | Input schema | Error codes                                       | Scoped by |
 |------------|--------|--------------|---------------------------------------------------|-----------|
 | /api/posts | GET    | none         | 401 UNAUTHENTICATED                               | studentId |
-| /api/posts | POST   | CreatePost   | 400 BAD_JSON, 400 VALIDATION, 401 UNAUTHENTICATED | studentId |
+| /api/posts | POST   | CreatePost, PostPhoto | 400 BAD_JSON, 400 VALIDATION, 401 UNAUTHENTICATED, 503 STORAGE_UNAVAILABLE | studentId |
 
 ## UI states
 
@@ -132,6 +150,11 @@ sends a request.
 | POST `{}` | 400 `VALIDATION` |
 | POST `{"title":"   ","content":"Hi"}` | 400 `VALIDATION`, since title is trimmed and can't be empty |
 | POST `not json` | 400 `BAD_JSON` |
+| POST form data: title + a 2 MB `image/jpeg` | 201, `post.photo` is `<post id>/<file name>` |
+| POST form data: title + an `image/gif` | 400 `VALIDATION` "Photo must be a JPG, PNG or WebP under 5 MB."; no post saved |
+| POST form data: title + a 5 MB + 1 byte `image/png` | 400 `VALIDATION`, same message; exactly 5 MB is accepted |
+| POST form data: title only, or an empty file input | 201, `photo: null` |
+| POST with a photo while Azurite is down | 503 `STORAGE_UNAVAILABLE`; no post saved |
 | GET as a different student | 200, empty list |
 
 ## Verify
@@ -149,11 +172,24 @@ sends a request.
   `page.tsx`, not a route-level `loading.tsx`, so the form is usable while
   the list loads.
 - `createPost` accepts only `title` and `content`. `id`, `studentId`,
-  `createdAt` and `updatedAt` are set by the server.
+  `createdAt`, `updatedAt` and `photo` are set by the server.
+- The photo type is the one the browser declares; the file's bytes are not
+  inspected. That is enough to block other file kinds by accident, not a
+  guarantee the bytes are an image.
+- The upload happens after the post exists because the blob name is
+  namespaced by the post id. A failed upload deletes the new post
+  (`discardPost`), so a student never sees a post missing the photo they
+  chose. Blob storage and the database can't share a transaction, so a
+  blob may linger if saving its name fails ([storage](../storage.md)).
+- `PostPhoto` takes the size limit as an argument so it always matches
+  `MAX_ATTACHMENT_BYTES`; domain does not import services.
 - A post needs a real student behind it (foreign key to `Student`); a
   session always belongs to one ([auth](../auth.md)).
 
 ## Out of scope
 - Editing, deleting, or viewing a single post: no spec yet.
+- Choosing a photo in the `/posts` form, serving photos, and showing them
+  in the feed: not built yet.
+- Photos on comments: comments never have photos.
 - A shared feed of everyone's posts: see [feed.md](feed.md).
 - Pagination: no spec yet. (returning a list in chunks).
