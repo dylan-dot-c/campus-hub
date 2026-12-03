@@ -33,3 +33,4 @@ Start from [`_template.md`](_template.md).
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | [provision-production](provision-production.md) | Standing up production from nothing: first deploy, or a rebuild after losing the resource group |
 | [rollback-bad-deploy](rollback-bad-deploy.md)   | A deploy passed its readiness probe, took traffic, and broke something                          |
+| [smoke-test-production](smoke-test-production.md) | Verifying the live app after a production deployment |

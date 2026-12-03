@@ -9,9 +9,9 @@ set -euo pipefail
 mode=$(az containerapp show -n "$APP" -g "$RG" \
   --query properties.configuration.activeRevisionsMode -o tsv)
 probes=$(az containerapp show -n "$APP" -g "$RG" \
-  --query "length(properties.template.containers[0].probes[?type=='Readiness'] || \`[]\`)" -o tsv)
+  --query "length(properties.template.containers[0].probes[?type=='Readiness' && httpGet.path=='/api/health' && httpGet.port==\`3000\`] || \`[]\`)" -o tsv)
 if [ "$mode" != "Single" ] || [ "$probes" = "0" ]; then
-  echo "::error::Need single-revision mode and a readiness probe (mode=$mode, readiness probes=$probes). See docs/runbooks/provision-production.md."
+  echo "::error::Need single-revision mode and an HTTP readiness probe on /api/health at port 3000. See docs/runbooks/provision-production.md."
   exit 1
 fi
 if ! az containerapp job show -n "$JOB" -g "$RG" -o none; then

@@ -1,8 +1,24 @@
 #!/usr/bin/env bash
-# Run the migrate job on $IMAGE and wait for it to finish (ADR-0014).
+# Run the migrate job on $IMAGE and wait for it to finish (ADR-0016).
 # Needs: JOB, RG, IMAGE, and a signed-in az. Exits non-zero unless the
 # execution Succeeded; the caller bounds the total wait (timeout-minutes).
 set -euo pipefail
+
+budget_minutes=${1:?Pass the workflow step timeout in minutes}
+replica_seconds=$(az containerapp job show -n "$JOB" -g "$RG" \
+  --query properties.configuration.replicaTimeout -o tsv)
+if [[ ! "$replica_seconds" =~ ^[1-9][0-9]*$ ]] || (( replica_seconds + 300 > budget_minutes * 60 )); then
+  echo "::error::Migration step must allow the replica timeout plus five minutes for startup and polling."
+  exit 1
+fi
+
+pending=$(az containerapp job execution list -n "$JOB" -g "$RG" \
+  --query "[?properties.status!='Succeeded' && properties.status!='Failed' && properties.status!='Stopped'].name" -o tsv)
+if [ -n "$pending" ]; then
+  echo "::error::Previous migration executions have not reached a terminal state. Check Azure before retrying."
+  printf '%s\n' "$pending"
+  exit 1
+fi
 
 # Same image, the job's own command (the migrator). If this fails, no
 # revision is created and the old code keeps serving.

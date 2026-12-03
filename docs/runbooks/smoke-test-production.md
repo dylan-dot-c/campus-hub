@@ -31,9 +31,9 @@ Success ✅
 
 4. Two people, zero bleed, in production. A teammate signs in on their phone. Each of you creates something, and neither of you can see the other's. Their item's URL from your session is a 404. This was done in 2 different browers to simulate 2 people.
 
-**Result**: At this point in the app there aren't any private resouces that could be accessed by the URL only. However, it's verified that /posts only shows post that the current session user has created and not the posts from the other user. Will be updated in the future. The PRs have been made already.
-
-Success ✅
+**Result**: The `/posts` list showed only posts created by the signed-in user.
+**Foreign-resource URL check**: Not performed. Record a pass only after
+requesting another user's resource URL while signed in and confirming HTTP 404.
 
 5. The core flow on a phone. Do your product's main job start to finish on an actual phone, on cellular, not wifi.
    **Result**: Apps works normally on mobile. Created and signed into an account on mobile, updated profile and created a few posts.
@@ -46,11 +46,45 @@ Success ✅
 
 Success ✅
 
-7. No secrets in the page. View source and search the JavaScript in DevTools → Sources for your AUTH_GITHUB_SECRET value. Nothing. Then from the repo root, `git ls-files | grep -i env` lists .env.example and nothing else.
+7. Check production secrets in client code. Save the served HTML, browser
+   JavaScript, and any public source maps for the routes exercised above in
+   a local `client-assets` directory. Run this in a local terminal with
+   Python 3. Enter values at the hidden prompts, using an empty response
+   only for variables that are unset. Check every configured production
+   secret, including credentials embedded in connection strings.
 
-**Result:** Github Auth wasn't used. Nonetheless, no other secrets were exposed in client code. The command returns only `.env.example`
+   ```bash
+   python - <<'PY'
+   from getpass import GetPassWarning, getpass
+   from pathlib import Path
+   import warnings
 
-Success ✅
+   warnings.simplefilter("error", GetPassWarning)
+   files = [path for path in Path("client-assets").rglob("*") if path.is_file()]
+   if not files:
+       raise SystemExit("No client assets to check")
+   for name in (
+       "DATABASE_URL",
+       "database password",
+       "AUTH_SECRET",
+       "AUTH_GITHUB_SECRET",
+       "APPLICATIONINSIGHTS_CONNECTION_STRING",
+   ):
+       value = getpass(f"{name} (empty if unset): ").encode()
+       if not value:
+           print(f"{name}: skipped")
+           continue
+       found = any(value in path.read_bytes() for path in files)
+       print(f"{name}: {'match found' if found else 'no match'}")
+   PY
+   ```
+
+   Include any additional production secrets in the list. From the repo
+   root, separately check tracked environment files with
+   `git ls-files -- '.env*' '**/.env*'`.
+
+   **Result:** The tracked-file check returned only `.env.example`.
+   The expanded production secret value check is pending.
 
 8. Logs. `az containerapp logs show -n campus-hub -g campus_hub --follow`, then load a page. Your request shows up. Now you know where to look at 11pm.
 

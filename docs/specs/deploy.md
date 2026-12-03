@@ -21,12 +21,16 @@ Shipping is a merge, not a ritual performed by someone who remembers the steps.
 - The workflow waits for the new revision to become the latest _ready_
   revision and goes red if it doesn't within about five minutes. It refuses
   to deploy at all if the app isn't in single-revision mode, has no
-  readiness probe, or has no migrate job.
+  HTTP readiness probe on `/api/health` at port 3000, or has no migrate job.
 - Migrations run once per deploy, before the revision, in a Container Apps
   Job (`<app>-migrate`, manual trigger, no retries) that starts the web
   image with `apps/migrate` as its command. A failed migration turns the
   workflow red and no revision is created. The web container only serves;
   it never migrates.
+- Before starting a migration, the workflow checks the live replica timeout
+  against the step budget and refuses to start while an earlier execution
+  has an unconfirmed outcome. The migrator takes a PostgreSQL transaction
+  lock and commits pending SQL and its ledger entries together.
 - Secrets live in Container Apps secrets, referenced by env vars
   (`secretref:`); the migrate job holds its own copy of `database-url`;
   `.env.example` documents every variable; readiness and liveness probes
@@ -64,7 +68,7 @@ Shipping is a merge, not a ritual performed by someone who remembers the steps.
   waits to become ready, and after any rollback, the _old_ code runs against
   the _new_ schema.
 - The platform gates traffic, not the workflow; rollback is redeploying the
-  previous image, not moving traffic. See ADR-0013.
+  previous image, not moving traffic. See [ADR-0015](../adr/0015-readiness-probe-gates-traffic.md).
 - The worker deploys separately (as a Functions timer when precomputation
   arrives — an epic ticket, not part of the base deploy).
 - Standing up production from nothing is
