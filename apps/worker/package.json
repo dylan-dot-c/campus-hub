@@ -9,6 +9,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@azure/storage-blob": "^12.26.0",
     "sharp": "^0.34.0",
     "@project/db": "workspace:*",
     "@project/services": "workspace:*",

@@ -4,7 +4,7 @@ import { log } from "@project/log";
 import { BlobServiceClient } from "@azure/storage-blob";
 
 const CONNECTION_STRING = process.env.AZURE_STORAGE_CONNECTION_STRING ?? "UseDevelopmentStorage=true";
-const CONTAINER = "attachments";
+export const CONTAINER = "attachments";
 export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function storageAvailable(): Promise<boolean> {

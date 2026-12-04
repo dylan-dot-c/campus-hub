@@ -1,24 +1,27 @@
 // no "use client" here, so this runs on the server
-import { listPosts } from "@project/domain";
+import { listPosts, photoUrl } from "@project/domain";
+import { PostImage } from "./PostImage";
 
-// writeHref: where "Write your first post" goes — the form on /posts, or /posts from other pages
-export async function PostList({ userId, writeHref = "#title" }: { userId: string; writeHref?: string }) {
+// The student's own posts, shown on /profile under the create-post form.
+export async function PostList({ userId }: { userId: string }) {
   const posts = await listPosts(userId);
 
   if (posts.length === 0) {
     return (
       <p>
-        No posts yet. <a href={writeHref}>Write your first post</a>
+        {/* #title is the Title field of the create-post form at the top of the page */}
+        No posts yet. <a href="#title">Write your first post</a>
       </p>
     );
   }
 
   return (
-    <ul>
+    <ul className="space-y-6">
       {posts.map((post) => (
-        <li key={post.id}>
+        <li key={post.id} className="space-y-2">
           <h2>{post.title}</h2>
           <p>{post.content}</p>
+          <PostImage photoUrl={photoUrl(post.photo)} title={post.title} />
         </li>
       ))}
     </ul>
