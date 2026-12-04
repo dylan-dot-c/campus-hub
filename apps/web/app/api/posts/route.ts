@@ -1,6 +1,8 @@
 import { currentUserId } from "@project/auth";
 import { Post, PostPhoto, listPosts, createPost, setPostPhoto, discardPost } from "@project/domain";
 import { MAX_ATTACHMENT_BYTES, storageAvailable, uploadAttachment } from "@project/services";
+import { log } from "@project/log";
+
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +16,7 @@ export async function GET() {
   if (!userId) return unauthenticated();
 
   const post = await listPosts(userId);
+  log.info({ userId, count: post.length }, "posts listed");
   return Response.json({ post });
 }
 
