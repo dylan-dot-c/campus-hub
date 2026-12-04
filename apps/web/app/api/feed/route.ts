@@ -12,6 +12,6 @@ export async function GET() {
     );
   }
 
-  const posts = await listFeed();
+  const posts = await listFeed(userId);
   return Response.json({ posts });
 }

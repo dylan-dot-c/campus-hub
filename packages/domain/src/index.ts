@@ -11,3 +11,6 @@ export * from "./queries/posts";
 export * from "./schemas/student";
 export * from "./queries/students";
 export * from "./queries/colleges";
+export * from "./schemas/comment";
+export * from "./queries/likes";
+export * from "./queries/comments";

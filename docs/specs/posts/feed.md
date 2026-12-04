@@ -8,7 +8,9 @@ Students want to see what other students are asking and sharing, not only
 their own posts. The feed puts every student's posts on one page.
 
 ## Where it lives
-- `packages/domain/src/queries/posts.ts`: `listFeed`
+- `packages/domain/src/queries/posts.ts`: `listFeed(userId)`
+- `packages/domain/src/queries/author.ts`: the author's name, with the
+  "CUNY student" fallback
 - `apps/web/app/api/feed/route.ts`: `GET /api/feed`
 - `apps/web/app/feed/`: the `/feed` page: `page.tsx`, `FeedList.tsx` (the
   list, rendered on the server, plus `FeedListSkeleton` for loading),
@@ -18,13 +20,18 @@ their own posts. The feed puts every student's posts on one page.
 ## Behavior
 - `GET /api/feed` returns the 50 newest posts from all students, newest
   first, as `{ posts: [...] }`.
-- Each post has only `id`, `title`, `content` and `createdAt`. No student
-  data (id, email, profile) is returned.
+- Each post has only `id`, `title`, `content`, `createdAt`,
+  `author: { name }`, and `likeCount`, `commentCount` and `likedByMe`
+  ([likes and comments](likes-comments.md)).
+- `author.name` is the author's profile `name`, or "CUNY student" when it is
+  empty or there is no profile. No other student data (id, email, the rest
+  of the profile) is returned.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
-- The `/feed` page shows the same list: title as a heading, then content.
-  It has no compose form; students write posts at `/posts`.
+- The `/feed` page shows the same list: title as a heading, "by <author
+  name>", then content, a like button and comments. It has no form for new
+  posts; students write posts at `/posts`.
 - A signed-out visit to `/feed` redirects to `/login`.
 - Every error has the shape `{ error: { code, message } }`.
 
@@ -48,7 +55,7 @@ stateDiagram-v2
 | State | What the user sees |
 |---|---|
 | `loading` | A grey skeleton of three post cards. |
-| `hasData` | One list item per post, newest first: title as a heading, then content. |
+| `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
 | `empty` | "No posts yet" and a "Write a post" link to `/posts`. |
 | `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
 
@@ -68,7 +75,8 @@ Arrows tested:
 | Jane and Sam each have posts; Sam's is newer | 200, Sam's post first, then Jane's |
 | 51 posts exist | 200, the 50 newest; the oldest is left out |
 | No posts exist | 200, `{ "posts": [] }` |
-| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt` |
+| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt`, `author`, `likeCount`, `commentCount`, `likedByMe`; `author` has only `name` |
+| Author's profile has no name | `author.name` is "CUNY student" |
 | Signed out | 401 `UNAUTHENTICATED` |
 
 ## Verify
@@ -79,16 +87,18 @@ Arrows tested:
 - Signed out (or in a private window), open `/feed`: you land on `/login`.
 
 ## Constraints & decisions
-- No student data in the feed. Showing the author's profile (never the
-  email) needs Profile's `name` field first, so it waits for that.
+- The author's profile name is the only student data in the feed: it is a
+  public social read, allowed because this spec says so. The email is never
+  shown.
 - A fixed limit of 50 keeps the response small until pagination exists.
 - The list is read on the server (`FeedList` is a Server Component), like
   `PostList` in [posts.md](posts.md), so the posts arrive with the HTML.
-- `listFeed` uses `select`, not `findMany` with all columns, so
-  `studentId` can't leak by accident.
+- `listFeed(userId)` uses `select`, not `findMany` with all columns, so
+  `studentId` can't leak by accident. `userId` is used only for
+  `likedByMe`; names, counts and `likedByMe` come from the same query.
 
 ## Out of scope
-- Author name or photo on each post: no spec yet.
+- Author photo or a link to the author's profile: no spec yet.
 - Pagination: no spec yet.
 - Writing, editing or deleting posts: [posts.md](posts.md) owns writing;
   editing and deleting have no spec yet.

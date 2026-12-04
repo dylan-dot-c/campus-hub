@@ -16,12 +16,20 @@ beforeAll(async () => {
     data: [
       { id: "jane", email: "jane@qc.cuny.edu", passwordHash: "x" },
       { id: "sam", email: "sam@baruch.cuny.edu", passwordHash: "x" },
+      { id: "priya", email: "priya@lehman.cuny.edu", passwordHash: "x" },
+    ],
+  });
+  // Jane has a name, Sam has a profile with no name, Priya has no profile at all
+  await prisma.profile.createMany({
+    data: [
+      { studentId: "jane", name: "Jane Doe", description: "Private bio", github: "https://github.com/jane" },
+      { studentId: "sam" },
     ],
   });
 }, 30000);
 
 beforeEach(async () => {
-  await prisma.post.deleteMany();
+  await prisma.post.deleteMany(); // likes and comments cascade
 });
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 1, 0, minute));
@@ -35,13 +43,52 @@ describe("listFeed", () => {
         { studentId: "jane", title: "Jane mid", content: "", createdAt: at(2) },
       ],
     });
-    expect((await listFeed()).map((p) => p.title)).toEqual(["Sam new", "Jane mid", "Jane old"]);
+    expect((await listFeed("jane")).map((p) => p.title)).toEqual(["Sam new", "Jane mid", "Jane old"]);
   });
 
-  it("returns only id, title, content and createdAt", async () => {
+  it("returns the post fields plus author name, counts and likedByMe — no other student data", async () => {
     await prisma.post.create({ data: { studentId: "jane", title: "Hi", content: "There" } });
-    const [post] = await listFeed();
-    expect(Object.keys(post!).sort()).toEqual(["content", "createdAt", "id", "title"]);
+    const [post] = await listFeed("sam");
+    expect(Object.keys(post!).sort()).toEqual([
+      "author", "commentCount", "content", "createdAt", "id", "likeCount", "likedByMe", "title",
+    ]);
+    expect(post!.author).toEqual({ name: "Jane Doe" });
+    const json = JSON.stringify(post);
+    for (const secret of ["jane@qc.cuny.edu", "Private bio", "github.com/jane", "studentId", "passwordHash"]) {
+      expect(json).not.toContain(secret);
+    }
+  });
+
+  it("shows the fallback name for a blank name or a missing profile", async () => {
+    await prisma.post.createMany({
+      data: [
+        { studentId: "sam", title: "Sam", content: "", createdAt: at(1) },
+        { studentId: "priya", title: "Priya", content: "", createdAt: at(2) },
+      ],
+    });
+    expect((await listFeed("jane")).map((p) => p.author.name)).toEqual(["CUNY student", "CUNY student"]);
+  });
+
+  it("counts likes and comments per post, and likedByMe is per student", async () => {
+    const liked = await prisma.post.create({ data: { studentId: "jane", title: "Liked", content: "", createdAt: at(2) } });
+    await prisma.post.create({ data: { studentId: "jane", title: "Quiet", content: "", createdAt: at(1) } });
+    await prisma.like.createMany({ data: [{ studentId: "sam", postId: liked.id }, { studentId: "priya", postId: liked.id }] });
+    await prisma.comment.createMany({
+      data: [
+        { studentId: "sam", postId: liked.id, content: "One" },
+        { studentId: "sam", postId: liked.id, content: "Two" },
+        { studentId: "jane", postId: liked.id, content: "Three" },
+      ],
+    });
+
+    const pick = (feed: Awaited<ReturnType<typeof listFeed>>) =>
+      feed.map(({ title, likeCount, commentCount, likedByMe }) => ({ title, likeCount, commentCount, likedByMe }));
+
+    expect(pick(await listFeed("sam"))).toEqual([
+      { title: "Liked", likeCount: 2, commentCount: 3, likedByMe: true },
+      { title: "Quiet", likeCount: 0, commentCount: 0, likedByMe: false },
+    ]);
+    expect((await listFeed("jane"))[0]!.likedByMe).toBe(false);
   });
 
   it("returns at most the 50 newest posts", async () => {
@@ -50,13 +97,13 @@ describe("listFeed", () => {
         studentId: "sam", title: `Post ${i}`, content: "", createdAt: at(i),
       })),
     });
-    const feed = await listFeed();
+    const feed = await listFeed("jane");
     expect(feed).toHaveLength(50);
     expect(feed[0]!.title).toBe("Post 50");
     expect(feed.map((p) => p.title)).not.toContain("Post 0");
   });
 
   it("returns an empty list when there are no posts", async () => {
-    expect(await listFeed()).toEqual([]);
+    expect(await listFeed("jane")).toEqual([]);
   });
 });
