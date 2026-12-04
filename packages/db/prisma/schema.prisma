@@ -25,6 +25,8 @@ model Student {
   profile  Profile?  @relation("StudentProfile")
   posts    Post[]    @relation("StudentPosts")
   sessions Session[] @relation("StudentSessions")
+  likes    Like[]    @relation("StudentLikes")
+  comments Comment[] @relation("StudentComments")
 }
 
 // one row per signed-in browser; the cookie holds the token, the row only its hash
@@ -42,6 +44,7 @@ model Session {
 
 model Profile {
   studentId   String   @id
+  name        String?
   description String?
   linkedin    String?
   github      String?
@@ -72,5 +75,33 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  student Student @relation("StudentPosts", fields: [studentId], references: [id])
+  student  Student   @relation("StudentPosts", fields: [studentId], references: [id])
+  likes    Like[]    @relation("PostLikes")
+  comments Comment[] @relation("PostComments")
+}
+
+// one row per student per post; the composite key makes a second like impossible
+model Like {
+  studentId String
+  postId    String
+  createdAt DateTime @default(now())
+
+  student Student @relation("StudentLikes", fields: [studentId], references: [id], onDelete: Cascade)
+  post    Post    @relation("PostLikes", fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, postId])
+  @@index([postId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  studentId String
+  postId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  student Student @relation("StudentComments", fields: [studentId], references: [id], onDelete: Cascade)
+  post    Post    @relation("PostComments", fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
 }

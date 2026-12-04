@@ -19,6 +19,7 @@ function profileUrl(hosts: string[], path: RegExp, label: string) {
 }
 
 export const UpdateProfile = z.object({
+  name: nullableText(z.string().trim().max(100)).optional(),
   description: nullableText(z.string().trim().max(2000)).optional(),
   linkedin: nullableText(profileUrl(["linkedin.com", "www.linkedin.com"], /^\/in\/[^/]+\/?$/, "LinkedIn")).optional(),
   github: nullableText(profileUrl(["github.com", "www.github.com"], /^\/[^/]+\/?$/, "GitHub")).optional(),

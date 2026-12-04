@@ -56,7 +56,7 @@ stateDiagram-v2
     empty --> ready: type email + password
     ready --> empty: clear a field
     ready --> submitting: submit
-    submitting --> [*]: 201 · signed in, navigate to /profile
+    submitting --> [*]: 201 · signed in, navigate to /profile/edit
     submitting --> error: 400 / 409 (shows API error message)
     submitting --> error: network fail (catch)
     error --> ready: edit a field
@@ -74,7 +74,7 @@ Arrows to ride:
 - `ready --> empty`: erase either field.
 - `ready --> submitting`: submit the form.
 - `submitting --> [*]` (201): sign up with a new `@baruch.cuny.edu` email;
-  `/profile` opens and the header shows "Sign out".
+  `/profile/edit` opens and the header shows "Sign out".
 - `submitting --> error` (400): sign up with `you@gmail.com`. It passes the
   browser's email check, so the API's CUNY rule rejects it.
 - `submitting --> error` (409): sign up again with the same email.

@@ -24,6 +24,7 @@ describe("signup with a profile", () => {
     expect(await prisma.profile.findMany({ where: { studentId: student.id } }))
       .toEqual([{
         studentId: student.id,
+        name: null,
         description: null,
         linkedin: null,
         github: null,

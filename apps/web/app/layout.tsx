@@ -16,9 +16,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className="mx-auto max-w-2xl px-4 py-10 font-sans text-neutral-900 antialiased">
-        <header className="mb-8 flex justify-end text-sm">
+        <header className="mb-8 flex justify-end gap-4 text-sm">
           {userId ? (
-            <SignOutButton />
+            <>
+              <a href="/feed" className="text-blue-600 underline underline-offset-2">Feed</a>
+              <a href="/profile" className="text-blue-600 underline underline-offset-2">Profile</a>
+              <SignOutButton />
+            </>
           ) : (
             <a href="/login" className="text-blue-600 underline underline-offset-2">
               Sign in

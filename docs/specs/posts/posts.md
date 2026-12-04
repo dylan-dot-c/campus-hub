@@ -4,8 +4,8 @@ type: feature
 # A signed-in student can create posts and list their own posts
 
 ## Why
-Students write posts to share questions and updates with other students.
-Each student sees only the posts they wrote through this endpoint.
+Who can see it: "signed-in students." A signed-out visitor shouldn't see the feed. That's the 401 rule from your auth.
+Order: "newest first," so the feed has a clear order.
 
 ## Where it lives
 - `packages/domain/src/schemas/post.ts`: `Post` Zod schema
@@ -155,5 +155,5 @@ sends a request.
 
 ## Out of scope
 - Editing, deleting, or viewing a single post: no spec yet.
-- A shared feed of everyone's posts: no spec yet.
+- A shared feed of everyone's posts: see [feed.md](feed.md).
 - Pagination: no spec yet. (returning a list in chunks).
