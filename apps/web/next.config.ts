@@ -1,8 +1,30 @@
+
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   // PGlite ships WASM; let Node load it directly instead of bundling.
-  serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter", "@microsoft/opentelemetry"],
+  serverExternalPackages: [
+    "@electric-sql/pglite",
+    "pglite-prisma-adapter",
+    "@microsoft/opentelemetry",
+  ],
+
+  // Keep the generated Prisma client external to the Next.js server bundle.
+  webpack(config, { isServer }) {
+    if (isServer) {
+      config.externals.push(
+        (
+          { context, request }: { context?: string; request?: string },
+          callback: (err?: Error, result?: string) => void,
+        ) =>
+          context && request?.endsWith("generated/prisma")
+            ? callback(undefined, `commonjs ${path.resolve(context, request)}`)
+            : callback(),
+      );
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

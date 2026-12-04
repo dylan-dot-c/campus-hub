@@ -1,6 +1,7 @@
 ---
 type: infrastructure
 ---
+
 # Specs — per-subsystem specifications
 
 These documents describe how each subsystem behaves: its flow, boundaries,
@@ -20,26 +21,26 @@ same PR as the code. From then on it is evergreen — the PR that changes the
 behavior updates the spec. Linkage is one-way: issues cite specs; specs never
 store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 
-| Doc | Type | What it covers | Key ADRs |
-|---|---|---|---|
-| [monorepo](monorepo.md) | infrastructure | Apps vs packages layout, dependency rules, `@project` scope placeholder | 0001, 0009 |
-| [seams](seams.md) | infrastructure | The unifying seam pattern: local stand-in by default, real cloud via env var | 0005, 0008, 0014 |
-| [storage](storage.md) | infrastructure | Local-vs-real Azure pattern across blob and queue | 0006, 0008, 0005 |
-| [web](web.md) | infrastructure | Health endpoint, async-honesty UI standard, server entry ritual + error shape (404-not-403) | 0009, 0014 |
-| [auth](auth.md) | infrastructure | Identity from database sessions only: sign-in/out, cookie, Origin check | 0003, 0012, 0013, 0014 |
-| [deploy](deploy.md) | infrastructure | Container build + Azure topology, config via env only, kill-switches | 0008 |
-| [observability](observability.md) | infrastructure | Structured logs, request IDs, what gets measured | — |
+| Doc                               | Type           | What it covers                                                                              | Key ADRs               |
+| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------- | ---------------------- |
+| [monorepo](monorepo.md)           | infrastructure | Apps vs packages layout, dependency rules, `@project` scope placeholder                     | 0001, 0009             |
+| [seams](seams.md)                 | infrastructure | The unifying seam pattern: local stand-in by default, real cloud via env var                | 0005, 0008, 0014       |
+| [storage](storage.md)             | infrastructure | Local-vs-real Azure pattern across blob and queue                                           | 0006, 0008, 0005       |
+| [web](web.md)                     | infrastructure | Health endpoint, async-honesty UI standard, server entry ritual + error shape (404-not-403) | 0009, 0014             |
+| [auth](auth.md)                   | infrastructure | Identity from database sessions only: sign-in/out, cookie, Origin check                     | 0003, 0012, 0013, 0014 |
+| [deploy](deploy.md)               | infrastructure | Container build + Azure topology, config via env only, kill-switches                        | 0014, 0016, 0008       |
+| [observability](observability.md) | infrastructure | Structured logs, request IDs, what gets measured                                            | —                      |
 
 ### Items domain (`items/`)
 
-| Doc | Type | What it covers | Key ADRs |
-|---|---|---|---|
-| [list](items/list.md) | feature | List my items, scoped by user, excludes soft-deleted | 0009, 0003 |
-| [create](items/create.md) | feature | Create an item with Zod validation + CREATED event | 0009 |
-| [detail](items/detail.md) | feature | View item detail, ownership, lightbox | 0009 |
-| [attachment](items/attachment.md) | feature | Upload/download image, blob storage, MIME validation | 0006, 0008 |
-| [thumbnail](items/thumbnail.md) | feature | Worker thumbnail generation with sharp, queue pipeline | 0006, 0007, 0008 |
-| [live-progress](items/live-progress.md) | feature | SSE live progress for thumbnail pipeline, pg_notify fan-out | 0007, 0005 |
+| Doc                                     | Type    | What it covers                                              | Key ADRs         |
+| --------------------------------------- | ------- | ----------------------------------------------------------- | ---------------- |
+| [list](items/list.md)                   | feature | List my items, scoped by user, excludes soft-deleted        | 0009, 0003       |
+| [create](items/create.md)               | feature | Create an item with Zod validation + CREATED event          | 0009             |
+| [detail](items/detail.md)               | feature | View item detail, ownership, lightbox                       | 0009             |
+| [attachment](items/attachment.md)       | feature | Upload/download image, blob storage, MIME validation        | 0006, 0008       |
+| [thumbnail](items/thumbnail.md)         | feature | Worker thumbnail generation with sharp, queue pipeline      | 0006, 0007, 0008 |
+| [live-progress](items/live-progress.md) | feature | SSE live progress for thumbnail pipeline, pg_notify fan-out | 0007, 0005       |
 
 Feature specs live under `docs/specs/<domain>/`, grouped by the domain they
 describe. In this template repo the `items/` domain is a worked demonstration;
