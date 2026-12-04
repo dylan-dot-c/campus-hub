@@ -6,7 +6,7 @@ const { getActiveSpan, emit, write } = vi.hoisted(() => ({
   write: vi.fn<(line: string) => void>(),
 }));
 
-vi.mock("../../packages/log/node_modules/@opentelemetry/api/dist/index.mjs", () => ({ trace: { getActiveSpan } }));
+vi.mock("../../packages/log/node_modules/@opentelemetry/api/build/src/index.js", () => ({ trace: { getActiveSpan } }));
 vi.mock("../../packages/log/node_modules/@opentelemetry/api-logs/build/src/index.js", () => ({ logs: { getLogger: () => ({ emit }) } }));
 
 // Use Pino's real formatting and level filtering, with an in-memory destination.
