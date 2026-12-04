@@ -78,7 +78,7 @@ describe("PUT / DELETE /api/posts/:id/like", () => {
   });
 
   it("hides unexpected database errors", async () => {
-    const spy = vi.spyOn(prisma.like, "upsert").mockRejectedValueOnce(new Error("secret database detail"));
+    const spy = vi.spyOn(prisma.like, "createMany").mockRejectedValueOnce(new Error("secret database detail"));
     try {
       const res = await like.PUT(req("PUT", "post", "like"), ctx("post"));
       expect(res.status).toBe(500);

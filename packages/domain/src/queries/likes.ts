@@ -11,8 +11,10 @@ async function postExists(postId: string) {
 export async function likePost(studentId: string, postId: string) {
   if (!(await postExists(postId))) return null;
   const key = { studentId, postId };
-  // the (studentId, postId) primary key makes a second like impossible
-  await prisma.like.upsert({ where: { studentId_postId: key }, update: {}, create: key });
+  // the (studentId, postId) primary key makes a second like impossible;
+  // skipDuplicates (ON CONFLICT DO NOTHING) means two requests racing from a
+  // double-click both succeed, where upsert could fail one with a 500
+  await prisma.like.createMany({ data: [key], skipDuplicates: true });
   return { liked: true, likeCount: await prisma.like.count({ where: { postId } }) };
 }
 

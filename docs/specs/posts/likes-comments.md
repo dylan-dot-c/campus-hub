@@ -219,8 +219,10 @@ Arrows tested:
   `createComment` parses `CreateComment` itself, so no caller can skip the
   trim, empty and 500-character rules.
 - One like per student per post is enforced by the database: `Like` has a
-  composite primary key `(studentId, postId)`. Liking is an upsert and
-  unliking is `deleteMany`, so repeated calls can't fail or duplicate.
+  composite primary key `(studentId, postId)`. Liking is `createMany` with
+  `skipDuplicates` (insert, or do nothing if the like exists) and unliking is
+  `deleteMany`, so repeated or simultaneous calls (a double-click) can't
+  fail or duplicate.
 - Likes use `PUT`/`DELETE` on one URL instead of a toggle, so a retried
   request can't flip the like back by accident.
 - `Like` and `Comment` rows are deleted with their post or student
