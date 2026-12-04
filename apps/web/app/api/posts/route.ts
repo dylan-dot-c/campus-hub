@@ -41,6 +41,15 @@ export async function POST(req: Request) {
   const userId = await currentUserId();
   if (!userId) return unauthenticated();
 
+  // Refuse an oversized request before reading it into memory. The 100 KB
+  // margin covers the title, content and multipart boundaries; the per-file
+  // PostPhoto check below is still the exact limit. A missing Content-Length
+  // counts as 0 and falls through to that check.
+  const size = Number(req.headers.get("content-length") ?? 0);
+  if (size > MAX_ATTACHMENT_BYTES + 100_000) {
+    return error(413, "TOO_LARGE", "Upload is too large.");
+  }
+
   const body = await readBody(req);
   if (!body) return error(400, "BAD_JSON", "Body must be valid JSON or form data");
 

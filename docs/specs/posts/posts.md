@@ -39,6 +39,11 @@ Order: "newest first," so the feed has a clear order.
   `image/webp` and at most `MAX_ATTACHMENT_BYTES` (5 MB); otherwise 400
   `VALIDATION` "Photo must be a JPG, PNG or WebP under 5 MB." and nothing is
   saved. An empty file input counts as no photo.
+- Before the body is read, a request whose `Content-Length` is over
+  `MAX_ATTACHMENT_BYTES` + 100 KB (room for the text fields and multipart
+  boundaries) returns 413 `TOO_LARGE` "Upload is too large.", so an
+  oversized upload is never loaded into memory. Without a `Content-Length`
+  the request goes on to the per-photo check above.
 - With a photo, the post is created first, then the file is uploaded with
   `uploadAttachment(post.id, filename, type, bytes)` and the returned blob
   name is saved in `post.photo`. The bytes never go in the database
@@ -72,7 +77,7 @@ Order: "newest first," so the feed has a clear order.
 | Path       | Method | Input schema | Error codes                                       | Scoped by |
 |------------|--------|--------------|---------------------------------------------------|-----------|
 | /api/posts | GET    | none         | 401 UNAUTHENTICATED                               | studentId |
-| /api/posts | POST   | CreatePost, PostPhoto | 400 BAD_JSON, 400 VALIDATION, 401 UNAUTHENTICATED, 503 STORAGE_UNAVAILABLE | studentId |
+| /api/posts | POST   | CreatePost, PostPhoto | 400 BAD_JSON, 400 VALIDATION, 401 UNAUTHENTICATED, 413 TOO_LARGE, 503 STORAGE_UNAVAILABLE | studentId |
 | /api/photos/[...name] | GET | none | 401 UNAUTHENTICATED, 404 NOT_FOUND | none (signed-in only; post photos only) |
 
 ## UI states
@@ -191,6 +196,7 @@ sends a request.
 | POST form data: title + a 2 MB `image/jpeg` | 201, `post.photo` is `<post id>/<file name>` |
 | POST form data: title + an `image/gif` | 400 `VALIDATION` "Photo must be a JPG, PNG or WebP under 5 MB."; no post saved |
 | POST form data: title + a 5 MB + 1 byte `image/png` | 400 `VALIDATION`, same message; exactly 5 MB is accepted |
+| POST with `Content-Length` over 5 MB + 100 KB | 413 `TOO_LARGE` "Upload is too large."; the body is never read |
 | POST form data: title only, or an empty file input | 201, `photo: null` |
 | POST with a photo while Azurite is down | 503 `STORAGE_UNAVAILABLE`; no post saved |
 | GET `/api/photos/p1/quad.png`, signed in, `p1` has that photo | 200, the bytes, `Content-Type: image/png` |

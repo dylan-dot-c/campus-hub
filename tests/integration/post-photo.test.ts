@@ -77,6 +77,29 @@ describe("POST /api/posts with a photo", () => {
     await expect400(await send(image("image/png", MAX + 1)), "Photo must be a JPG, PNG or WebP under 5 MB.");
   });
 
+  // the declared Content-Length is checked before the body is read
+  const declaring = (contentLength: number) => {
+    const form = new FormData();
+    form.set("title", "Campus view");
+    return posts.POST(new Request("http://localhost/api/posts", {
+      method: "POST", body: form, headers: { "Content-Length": String(contentLength) },
+    }));
+  };
+
+  it("returns 413 TOO_LARGE for a request over the limit plus 100 KB, before reading it", async () => {
+    const res = await declaring(MAX + 100_001);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: { code: "TOO_LARGE", message: "Upload is too large." } });
+    expect(await prisma.post.count()).toBe(0);
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+
+  it("lets a request of exactly the limit plus 100 KB through to the normal checks", async () => {
+    // the tiny test body doesn't match the declared length, so reading it
+    // fails later (400); what matters is that the size guard let it pass
+    expect((await declaring(MAX + 100_000)).status).not.toBe(413);
+  });
+
   it("accepts a photo of exactly MAX_ATTACHMENT_BYTES", async () => {
     expect((await send(image("image/png", MAX))).status).toBe(201);
   });
