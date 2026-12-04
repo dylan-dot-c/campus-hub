@@ -61,6 +61,7 @@ export function CommentForm({ postId, onAdded }: Props) {
         id={fieldId}
         className="block w-full border"
         rows={2}
+        readOnly={status === "posting"}
         value={content}
         onChange={(e) => {
           setContent(e.target.value);
