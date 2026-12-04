@@ -53,7 +53,8 @@ Order: "newest first," so the feed has a clear order.
 - Posts without a photo have `photo: null`.
 - `GET /api/photos/<postId>/<file>` sends a post's photo back to any
   signed-in student, with the content type stored at upload,
-  `X-Content-Type-Options: nosniff` and `Cache-Control: private`. The route
+  `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`
+  (no cache keeps the photo, so it isn't readable after sign-out). The route
   is a catch-all because the blob name contains a slash; the segments are
   joined with `/`.
 - The photo route returns 401 `UNAUTHENTICATED` when signed out, and 404

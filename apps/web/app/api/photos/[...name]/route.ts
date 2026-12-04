@@ -33,8 +33,9 @@ export async function GET(_req: Request, { params }: Context) {
         "Content-Length": String(photo.data.byteLength),
         // never let the browser guess a different type (e.g. HTML)
         "X-Content-Type-Options": "nosniff",
-        // signed-in only, so shared caches must not keep it
-        "Cache-Control": "private, max-age=3600",
+        // signed-in only: no shared cache may keep it, and the browser must
+        // not either, so a photo isn't readable from cache after sign-out
+        "Cache-Control": "private, no-store",
       },
     });
   } catch {
