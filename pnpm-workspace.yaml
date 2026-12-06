@@ -24,3 +24,9 @@ allowBuilds:
 overrides:
   "pglite-prisma-adapter>@prisma/driver-adapter-utils": 6.19.3
   "@types/pg": 8.15.6
+
+packageExtensions:
+  # The generated ESM logger imports this package at runtime.
+  "@azure/monitor-opentelemetry-exporter@1.0.0-beta.47":
+    dependencies:
+      "@azure/logger": 1.4.0

@@ -12,8 +12,8 @@ students can.
 - `packages/domain/src/schemas/student.ts`: `Student` Zod schema
 - `packages/domain/src/queries/students.ts`: `getStudent`, `createStudent`
 - `apps/web/app/api/students/route.ts`: `GET` and `POST /api/students`
-- `apps/web/app/signup/SignupForm.tsx`: the signup form (client component)
-- `apps/web/app/signup/page.tsx`: `/signup`, renders `SignupForm`
+- `apps/web/components/AuthForm.tsx`: the signup form (client component)
+- `apps/web/app/(site)/auth/signup/page.tsx`: `/auth/signup`, renders `AuthForm`
 - `packages/domain/tests/student-schema.test.ts`: schema tests
 - `tests/integration/students.test.ts`: signup and profile transaction tests
 
@@ -44,7 +44,7 @@ students can.
 
 ## UI states
 
-`SignupForm` keeps one `status` (`"idle" | "submitting" | "error"`)
+`AuthForm` keeps one `status` (`"idle" | "submitting" | "error"`)
 instead of separate booleans, so it can't be submitting and showing an
 error at once. `ready` vs `empty` is derived from the inputs, not stored.
 
@@ -69,7 +69,7 @@ stateDiagram-v2
 - **error:** the API's `message` shown; inputs keep what was typed.
 
 Arrows to ride:
-- `[*] --> empty`: open `/signup`.
+- `[*] --> empty`: open `/auth/signup`.
 - `empty --> ready`: type an email and an 8+ character password.
 - `ready --> empty`: erase either field.
 - `ready --> submitting`: submit the form.
@@ -79,7 +79,7 @@ Arrows to ride:
   browser's email check, so the API's CUNY rule rejects it.
 - `submitting --> error` (409): sign up again with the same email.
 - `submitting --> error` (network fail): stop `pnpm dev` after opening
-  `/signup`, then submit.
+  `/auth/signup`, then submit.
 - `error --> ready`: after an error, edit a field.
 - `error --> submitting`: after an error, submit again.
 

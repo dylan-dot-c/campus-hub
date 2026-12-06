@@ -3,7 +3,7 @@ type: infrastructure
 ---
 # Web app — shell, health, and server standards
 
-The Next.js app (`apps/web/`) carries three cross-cutting contracts that hold
+The Next.js app (`apps/web/`) carries cross-cutting contracts that hold
 on every branch, for every feature.
 
 ## Health endpoint
@@ -13,6 +13,19 @@ on every branch, for every feature.
 - **Unauthenticated and dependency-light, forever** — probes must never be
   blocked by the thing they're probing. Deploy probes, uptime checks, and the
   "stop the database and watch" demo all point here.
+
+## Shared UI
+
+- The app uses Base UI shadcn components and Phosphor icons. Button variants
+  follow the shadcn API: `default` is Lehman green, `secondary` is deep navy,
+  and `destructive` is red. Use `accent` for soft blue selection and
+  `success` for soft green participation and interest states.
+- The root layout loads Instrument Sans for body text, Inter for headings,
+  and Source Code Pro for monospace metadata. Semantic `h1` and `h2` elements
+  have shared defaults that screens can override with utilities.
+- The light theme uses a tinted canvas, white cards, and subtle borders.
+  Cards use `rounded-lg` (16px), inputs use `rounded-md` (12px), and
+  buttons and chips use `rounded-full`.
 
 ## Async honesty (UI standard)
 
@@ -41,6 +54,8 @@ Every route handler and Server Action, in order:
 
 ## Verify
 
+- With the web dev server running, run `pnpm build` and request `/` again.
+  Development uses `.next-dev`, and production builds use `.next`.
 - The integration suite exercises one happy + one sad path per endpoint.
 - `curl` the health endpoint with the db up and down.
 

@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-dev/
 .pglite/
 .env*
 !.env.example

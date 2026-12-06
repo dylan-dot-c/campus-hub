@@ -15,11 +15,11 @@ Order: "newest first," so the feed has a clear order.
   `storageAvailable`, `MAX_ATTACHMENT_BYTES` (see [storage](../storage.md))
 - `packages/db/prisma/migrations/0006_post_photo.sql`: the `photo` column
 - `apps/web/app/api/posts/route.ts`: `GET` and `POST /api/posts`
-- `apps/web/app/posts/Post.tsx`: the create-post form, shown at the top of
-  `/feed` and `/profile`
-- `apps/web/app/posts/PostList.tsx`: the student's own posts, rendered on
+- `apps/web/app/(app)/posts/Post.tsx`: the shared create-post form
+- `apps/web/app/(app)/posts/PostComposer.tsx`: the shadcn dialog and triggers in the signed-in shell
+- `apps/web/app/(app)/posts/PostList.tsx`: the student's own posts, rendered on
   the server, plus `PostListSkeleton` for loading; shown on `/profile`
-- `apps/web/app/posts/page.tsx`: `/posts`, which redirects to `/feed`
+- `apps/web/app/(app)/posts/page.tsx`: `/posts`, which redirects to `/feed`
 - `packages/domain/tests/post-schema.test.ts`: schema tests
 - `tests/integration/post-photo.test.ts`: create-with-photo route tests
 - `apps/web/app/api/photos/[...name]/route.ts`: `GET /api/photos/<blob name>`
@@ -63,16 +63,18 @@ Order: "newest first," so the feed has a clear order.
   allowed because this spec says so.
 - A signed-out request returns 401 `UNAUTHENTICATED`.
 - A student never sees another student's posts through this endpoint.
-- The create-post form (`Post.tsx`, photo picker included) is one component
-  shown at the top of [`/feed`](feed.md) and of
-  [`/profile`](../profiles/view-profile.md), like a "What's on your mind?"
-  box. After a 201 it calls `router.refresh()`, so the page's server-rendered
-  list shows the new post without a full page reload.
-- The current student's own posts, newest first (title as a heading, then
-  content), are listed on `/profile` with `PostList`. The list has its own
+- Create Post in the signed-in header opens the shared composer over the
+  current page. It has a text label on desktop and an accessible plus icon on
+  mobile. The Feed and My Posts empty states open the same dialog.
+- After a 201, the form clears, closes, and refreshes the current page with
+  `router.refresh()`. A student stays on the same page. Feed and Profile
+  show the new post first, and failures leave the dialog open with the draft
+  intact. The dialog stays open while publishing.
+- The current student's own posts, newest first (title, date, content, and optional
+  photo), are listed on `/profile` with `PostList`. The list has its own
   loading, empty, and error states (see UI states).
 - `/posts` redirects to `/feed` for old links and bookmarks; `/feed` sends a
-  signed-out visitor to `/login`. The header has no separate link to it.
+  signed-out visitor to `/auth/login`. The header has no separate link to it.
 - Every error has the shape `{ error: { code, message } }`.
 
 | Path       | Method | Input schema | Error codes                                       | Scoped by |
@@ -101,20 +103,20 @@ stateDiagram-v2
 | State | What the user sees |
 |---|---|
 | `loading` | The form, ready to use, with a grey skeleton of three post cards below it where the list will go. |
-| `hasData` | One list item per post, newest first: title as a heading, then content. |
-| `empty` | "No posts yet" and a "Write your first post" link that moves focus to the Title field. |
+| `hasData` | One card per post, newest first, with a title, date, content, and optional photo. |
+| `empty` | "No posts yet" and a "Write your first post" button that opens the shared composer. |
 | `error` | The `/profile` error card, "Couldn't load your profile", with a Retry button that fetches the page again (see [view-profile](../profiles/view-profile.md)). |
 
 Arrows tested:
 - `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/profile`.
 - `loading --> hasData`: Sign in as Jane (`jane.doe@qc.cuny.edu`), create a
   post, then reload `/profile`.
-- `loading --> empty`: Sign up a new student at `/signup`, sign in as them,
+- `loading --> empty`: Sign up a new student at `/auth/signup`, sign in as them,
   and open `/profile`.
 - `loading --> error`: Run `pnpm dev:web` (no database), then reload `/profile`.
 - `error --> loading`: Start `pnpm dev` again, then press Retry.
-- `empty --> hasData` and `hasData --> hasData`: Submit the form at the top
-  of `/profile`; the new post appears at the top of "Your posts".
+- `empty --> hasData` and `hasData --> hasData`: Publish from `/profile`. The dialog closes and the new post
+  appears at the top of My Posts.
 
 ### Writing: the post form
 
@@ -139,21 +141,21 @@ stateDiagram-v2
 ```
 
 Arrows tested:
-- `[*] --> empty`: Open `/feed` or `/profile`.
+- `[*] --> empty`: Open Create Post on a signed-in page.
 - `empty --> ready`: Type a non-whitespace title.
 - `ready --> empty`: Erase the title or replace it with whitespace.
 - `ready --> posting`: Enter a title and submit the form.
 - `empty --> error`: Type only spaces in the title and press Post; the alert
   reads "Title is required." (A fully empty title is stopped by the
   browser's `required` message instead.)
-- `posting --> empty` (201): On `/feed`, post as Jane; the form clears and
-  the post appears at the top of the feed. On `/profile`, it appears at the
-  top of "Your posts". Neither page fully reloads.
+- `posting --> empty` (201): On `/feed`, post as Jane; the dialog closes and
+  the post appears at the top of the feed without a full reload. It appears
+  first under My Posts when Jane opens `/profile`.
 - `posting --> error` (400): Enter a title longer than 120 characters and submit.
 - `posting --> error` (network fail): Stop `pnpm dev` after opening `/feed`, then submit.
 - `posting --> error` (timeout): In DevTools → Network, add a custom throttle
   profile with 15000 ms latency, then submit; after 10 s the alert reads
-  "Not sure that saved. Check your posts below.", the inputs are kept, and
+  "Not sure that saved. Check the feed before trying again.", the inputs are kept, and
   the list reloads so it shows whether the post was saved after all.
 - `ready --> error` (photo): Pick a GIF, or a photo over 5 MB; the alert
   reads "Photo must be a JPG, PNG or WebP under 5 MB." before anything is
@@ -171,7 +173,7 @@ one is picked). The optional "Photo" file input accepts
 `image/jpeg,image/png,image/webp`. A valid pick shows a small square preview
 with a "Remove" button that clears it. The browser checks the type and size
 with the same `PostPhoto` schema and the same `MAX_ATTACHMENT_BYTES`
-(passed in by the `/feed` and `/profile` pages) before uploading; the server check is the real
+(passed in by the signed-in layout) before uploading; the server check is the real
 one. After a 201 the photo is cleared with the other fields.
 
 The error message sits in a `role="alert"` region that is always in the
@@ -207,19 +209,19 @@ sends a request.
 | GET as a different student | 200, empty list |
 
 ## Verify
+- Open Create Post from Feed, Profile, and Edit Profile. Check keyboard focus, dismissal and return focus, and the phone layout. Publish from Profile and verify the dialog closes, the URL stays on Profile, and the new card appears first.
 - `pnpm test` from the repo root runs the `Post` schema tests.
 - With `pnpm dev` running, sign in as one student and create a post, then
   sign in as a second student in another browser: `/api/posts` returns an
   empty list.
-- Open `/posts`: you land on `/feed` (or on `/login` when signed out).
+- Open `/posts`: you land on `/feed` (or on `/auth/login` when signed out).
 
 ## Constraints & decisions
 - The list is read on the server (`PostList` is a Server Component): it
   depends only on who is signed in, which the server already knows, so the
   posts arrive with the HTML.
 - On `/feed` and `/profile` the list's loading state is a `<Suspense>`
-  boundary around the list, not a route-level `loading.tsx`, so the form
-  above it is usable while the list loads.
+  boundary around the list. The shared composer stays usable while either list loads.
 - One form component, not a copy per page: the photo checks, timeout and
   error handling stay in one place. It refreshes with `router.refresh()`,
   which re-reads whichever server-rendered list the page has.

@@ -27,7 +27,7 @@ const colleges = [
   { id: "queensborough", name: "Queensborough Community College", borough: "Queens" },
 ];
 
-// sign in at /login as jane.doe@qc.cuny.edu / demo-password
+// sign in at /auth/login as jane.doe@qc.cuny.edu / demo-password
 const students = [
   { id: "demo-user", name: "Jane Doe", email: "jane.doe@qc.cuny.edu", password: "demo-password", collegeId: "queens" },
   { id: "seed-marcus", name: "Marcus Lee", email: "marcus.lee@baruch.cuny.edu", password: "password123", collegeId: "baruch" },

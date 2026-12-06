@@ -9,40 +9,26 @@ college, bio and links, with their own posts underneath, and an obvious way
 to change their information.
 
 ## Where it lives
-- `apps/web/app/profile/page.tsx`: the view page (profile card, create-post
-  form, then posts)
-- `apps/web/app/posts/PostImage.tsx`: a post's photo, shared with the feed
-- `apps/web/app/posts/Post.tsx`: the create-post form (see [posts](../posts/posts.md))
-- `apps/web/app/profile/error.tsx`: retry card when the page can't load
+- `apps/web/app/(app)/layout.tsx` provides shared signed-in navigation for Feed, Profile, and profile editing.
+- `apps/web/app/(app)/profile/page.tsx`: the view page (profile card and My Posts)
+- `apps/web/app/(app)/posts/PostImage.tsx`: a post's photo, shared with the feed
+- `apps/web/app/(app)/posts/Post.tsx`: the shared post composer (see [posts](../posts/posts.md))
+- `apps/web/app/(app)/profile/error.tsx`: retry card when the page can't load
 - `packages/domain/src/queries/profiles.ts`: `getProfile`
 - `packages/domain/src/queries/colleges.ts`: `getCollege`
-- `apps/web/app/posts/PostList.tsx`: the student's own posts (see [posts](../posts/posts.md))
+- `apps/web/app/(app)/posts/PostList.tsx`: the student's own posts (see [posts](../posts/posts.md))
 
 ## Behavior
 - `/profile` reads identity with `currentUserId()`; signed out, it redirects
-  to `/login` before anything streams.
+  to `/auth/login` before anything streams.
 - It shows only the current student's own profile. There is no way to view
   another student's profile here.
-- The profile card shows the avatar (`profileUrl`), the student's name as
-  the card's heading, the college's **name**
-  (never its id), the description as the bio, and LinkedIn and GitHub links.
-  Empty fields are left out.
-- A profile with every field empty shows "Your profile is empty…" instead
-  of the card.
-- Every state with a profile has an "Update information" link to
-  `/profile/edit` ([edit-profile](edit-profile.md)).
-- A missing profile shows "Profile not found", like the edit page.
-- The order is: "Your profile" heading, the profile card, the create-post
-  form, then "Your posts". `/profile` is always the signed-in student's own
-  profile, so the form always shows. After a post is created, "Your posts"
-  refreshes without a full page reload and the new post is at the top.
-- "Your posts" lists the student's posts newest first with `PostList`: title,
-  content, then the photo if there is one, shown exactly as on the feed
-  (`PostImage`: `photoUrl`, full width, at most 400px tall, cropped, rounded,
-  lazy-loaded, the post title as alt text). Its empty state's "Write your
-  first post" link moves focus to the form's Title field.
-- The card and the post list each have their own loading skeleton.
-- The page never shows the email or any `Student` field.
+- The signed-in shell shows Campus Hub branding and a shared navigation sidebar on desktop. On mobile, a bottom navigation bar takes its place. Both show Feed and Profile, with the active page marked. The header shows the logo, a Create Post action with an icon-only mobile presentation, and a profile icon that opens a menu for Feed, Profile, and Sign out.
+- The profile card uses the shared campus photo as a cover, with the student's avatar overlapping it. A fallback avatar appears when no photo is set. The card shows the student's name, college name, bio, and saved LinkedIn and GitHub links when present.
+- An empty profile prompts the student to add their information. A missing profile shows ?Profile not found.? An existing profile has an Edit Profile action to `/profile/edit`.
+- My Posts is the only activity section and lists the current student's posts newest first. Each card shows its title, content, date, and optional photo. Cards use two columns when space allows and one column on mobile.
+- Create Post and the Write your first post button in the empty state open the shared composer over Profile. On success, the dialog closes and the new post appears first without navigating away.
+- The card and the post list each have their own loading skeleton. The page never shows the email or any `Student` field.
 
 ## UI states
 
@@ -60,10 +46,10 @@ stateDiagram-v2
 
 | State | What the user sees |
 |---|---|
-| `loading` | A grey skeleton for the card, the create-post form ready to use, and grey skeletons for the posts. |
-| `filled` | Avatar, college name, bio, links, "Update information"; then the form and "Your posts". |
-| `emptyProfile` | "Your profile is empty…" with "Update information"; then the form and "Your posts". |
-| `missing` | "Profile not found"; then the form and "Your posts". |
+| `loading` | Separate skeletons for the profile card and My Posts. |
+| `filled` | The profile card with Edit Profile, followed by My Posts. |
+| `emptyProfile` | A prompt to fill in the profile and an Edit Profile action, followed by My Posts. |
+| `missing` | ?Profile not found,? followed by My Posts. |
 | `error` | "Couldn't load your profile" with a Retry button. |
 
 Arrows tested:
@@ -77,21 +63,22 @@ Arrows tested:
 
 | State / input | Behavior |
 |---|---|
-| Jane after seeding (name and college `queens`) | Card shows "Jane Doe", "Queens College" and "Update information" |
-| New student, nothing filled in | "Your profile is empty…" prompt and "Update information" |
+| Jane after seeding (name and college `queens`) | Card shows "Jane Doe", "Queens College" and "Edit Profile" |
+| New student, nothing filled in | "Your profile is empty…" prompt and "Edit Profile" |
 | Profile with GitHub set, no LinkedIn | GitHub link shown, no LinkedIn link |
-| Student with no posts | "No posts yet. Write your first post" moves focus to the form's Title field |
-| Jane posts "Hello" from the form | "Hello" appears first under "Your posts"; no full page reload |
-| One of Jane's posts has a photo | The photo shows under that post's text, the same size as on the feed, alt text = the title |
-| Signed out | Redirect to `/login` |
+| Student with no posts | "No posts yet. Write your first post" opens the shared post composer |
+| Jane publishes "Hello" from Profile | "Hello" appears first under My Posts |
+| One of Jane's posts has a photo | The photo appears under the post text, with the title as its alt text |
+| Signed out | Redirect to `/auth/login` |
 
 ## Verify
 - `pnpm test:integration` runs the `getCollege` tests.
 - With `pnpm dev` and `pnpm db:seed`, sign in as Jane: `/profile` shows
   Queens College. Edit the bio at `/profile/edit`, save, and see it on `/profile`.
 - Sign in as Marcus (`marcus.lee@baruch.cuny.edu` / `password123`): his 3
-  posts appear under "Your posts", Priya's don't.
-- Signed out, open `/profile`: you land on `/login`.
+  posts appear under My Posts, Priya's don't.
+- At desktop and phone widths, use the shared navigation to switch between Feed and Profile. Verify active styles, the mobile bottom bar, and keyboard access to Edit Profile, New Post, and sign-out.
+- Signed out, open `/profile`: you land on `/auth/login`.
 
 ## Constraints & decisions
 - The college name comes from `getCollege`, a separate read, so the
@@ -104,4 +91,5 @@ Arrows tested:
 ## Out of scope
 - Viewing other students' profiles, and showing author profiles on the
   [feed](../posts/feed.md): no spec yet.
-- Major and year: the `Profile` model has no such fields yet.
+- Events, Discover, Chats, notifications, and search. The MVP navigation includes Feed and Profile.
+- Major, year, interests, and custom cover uploads. The view renders the profile fields already supported by the MVP.

@@ -12,8 +12,9 @@ their own posts. The feed puts every student's posts on one page.
 - `packages/domain/src/queries/author.ts`: the author's name, with the
   "CUNY student" fallback
 - `apps/web/app/api/feed/route.ts`: `GET /api/feed`
-- `apps/web/app/posts/Post.tsx`: the create-post form at the top of the page
-- `apps/web/app/feed/`: the `/feed` page: `page.tsx`, `FeedList.tsx` (the
+- `apps/web/app/(app)/posts/Post.tsx`: the form in the shared [post composer](posts.md)
+- `apps/web/app/(app)/layout.tsx`: the shared signed-in header and navigation, plus the responsive space reserved to the right of the feed
+- `apps/web/app/(app)/feed/`: the `/feed` page: `page.tsx`, `FeedList.tsx` (the
   list, rendered on the server, plus `FeedListSkeleton` for loading),
   `error.tsx` (retry card when the list can't load)
 - `tests/integration/feed.test.ts`: `listFeed` tests
@@ -33,11 +34,20 @@ their own posts. The feed puts every student's posts on one page.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
-- The `/feed` page starts with the create-post form ([posts](posts.md)),
-  then shows the same list: title as a heading, "by <author name>", then
-  content, a like button and comments. After a post is created the list
-  refreshes without a full page reload and the new post is at the top.
-- A signed-out visit to `/feed` redirects to `/login`.
+- The feed uses three columns at 1280px and wider: the shared Feed/Profile
+  navigation on the left, the feed in the center, and a blank right column
+  reserved for future features. From 768px to 1279px, the navigation and
+  feed share two columns. Below 768px, the feed takes the full content
+  width and the shared navigation moves to the bottom of the screen.
+- The center starts with a ?CUNY Campus Feed? heading followed by posts.
+  Create Post in the shared header opens the composer over the feed.
+  After publishing, the dialog closes and the list refreshes with the new
+  post first, without a full page reload.
+- Each post is a card with the author name, date, title, content, and its
+  photo when available. A like control and a comment control show the
+  existing counts. Comments expand within their post card, following
+  [likes and comments](likes-comments.md).
+- A signed-out visit to `/feed` redirects to `/auth/login`.
 - Every error has the shape `{ error: { code, message } }`.
 
 | Path      | Method | Input schema | Error codes         | Scoped by                |
@@ -60,26 +70,26 @@ stateDiagram-v2
 | State | What the user sees |
 |---|---|
 | `loading` | A grey skeleton of three post cards. |
-| `hasData` | One list item per post, newest first: title as a heading, "by <author name>", content, the photo if there is one, then the like button and "Comments (n)" ([likes and comments](likes-comments.md)). |
-| `empty` | "No posts yet" and a "Write the first post" link that moves focus to the form's Title field. |
+| `hasData` | One card per post, newest first, with the author name, date, title, content, optional photo, and like and comment controls. |
+| `empty` | "No posts yet" and a "Write the first post" button that opens the shared dialog. |
 | `error` | A card saying "Couldn't load the feed" with a Retry button that fetches the list again. |
 
 A post's photo is an `<img>` of `photoUrl`, full card width, at most 400px
 tall, `object-fit: cover`, rounded corners, `loading="lazy"`, with the post
 title as its alt text. Comments never have photos.
 
-The create-post form sits above the list in every state; its own states are
-in [posts](posts.md#writing-the-post-form).
+The shared header opens the composer in every feed state. The form states
+are in [posts](posts.md#writing-the-post-form).
 
 Arrows tested:
 - `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/feed`.
 - `loading --> hasData`: `pnpm db:seed` (Marcus and Priya have 5 posts),
   sign in as Jane, open `/feed`.
 - `loading --> empty`: `pnpm db:reset`, restart `pnpm dev`, sign up a new
-  student at `/signup` without seeding, sign in, open `/feed`.
+  student at `/auth/signup` without seeding, sign in, open `/feed`.
 - `loading --> error`: Run `pnpm dev:web` (no database), then reload `/feed`.
 - `error --> loading`: Start `pnpm dev` again, then press Retry.
-- New post: type a title in the form at the top and press Post; the post
+- New post: open Create Post, type a title, and press Post; the post
   appears at the top of the list without a full page reload.
 
 ## Examples
@@ -100,13 +110,19 @@ Arrows tested:
 - With `pnpm dev` running, sign in as two students in two browsers, post as
   each; both see both posts at `/feed`, newest first.
 - `curl -i http://localhost:3000/api/feed` without a cookie returns 401.
-- Signed out (or in a private window), open `/feed`: you land on `/login`.
+- Signed out (or in a private window), open `/feed`: you land on `/auth/login`.
+- At desktop, tablet, and phone widths, confirm the right column is empty
+  on desktop and the feed has no horizontal overflow. Use the keyboard to
+  reach the composer, like and unlike a post, expand comments, and add one.
 
 ## Constraints & decisions
 - The author's profile name is the only student data in the feed: it is a
   public social read, allowed because this spec says so. The email is never
   shown.
 - A fixed limit of 50 keeps the response small until pagination exists.
+- The feed uses the existing Campus Hub palette, Phosphor icons, and shared
+  shadcn Card, Button, and form controls. Add the shadcn Skeleton primitive
+  for post and comment loading states.
 - The list is read on the server (`FeedList` is a Server Component), like
   `PostList` in [posts.md](posts.md), so the posts arrive with the HTML.
 - `listFeed(userId)` uses `select`, not `findMany` with all columns, so
@@ -114,6 +130,7 @@ Arrows tested:
   `likedByMe`; names, counts and `likedByMe` come from the same query.
 
 ## Out of scope
+- Polls, events, campus and topic filters, search, and additional navigation destinations.
 - Author photo or a link to the author's profile: no spec yet.
 - Pagination: no spec yet.
 - Editing or deleting posts: no spec yet. Writing is owned by
