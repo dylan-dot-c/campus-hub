@@ -1,140 +1,152 @@
-"use client"
+"use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-// schema file only (zod, no database), like ProfileForm does
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { PHOTO_ERROR, PostPhoto } from "../../../../../packages/domain/src/schemas/post";
 
-// maxPhotoBytes comes from page.tsx (MAX_ATTACHMENT_BYTES in storage.ts), so
-// this check and the server's always agree. The server check is the real one.
-export function Post({ maxPhotoBytes }: { maxPhotoBytes: number }) {
-const [status, setStatus] = useState<"empty" | "ready" | "posting" | "error">("empty");
-const [content, setContent] = useState("");
-const [title, setTitle] = useState("");
-const [errorMes, setErrorMes] = useState("");
-const [photo, setPhoto] = useState<File | null>(null);
-const [preview, setPreview] = useState<string | null>(null);
-const fileInput = useRef<HTMLInputElement>(null);
+export function Post({ maxPhotoBytes, onPosted, onPostingChange }: {
+  maxPhotoBytes: number;
+  onPosted: () => void;
+  onPostingChange: (posting: boolean) => void;
+}) {
+  const router = useRouter();
+  const [status, setStatus] = useState<"empty" | "ready" | "posting" | "error">("empty");
+  const [content, setContent] = useState("");
+  const [title, setTitle] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pending = useRef(false);
 
-const router = useRouter();
-
-// the preview is a temporary blob: URL; free it when the photo changes or the form goes away
-useEffect(() => {
-    if (!photo) { setPreview(null); return; }
+  useEffect(() => {
+    if (!photo) {
+      setPreview(null);
+      return;
+    }
     const url = URL.createObjectURL(photo);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
-}, [photo]);
+  }, [photo]);
 
-function clearPhoto() {
+  function clearPhoto() {
     setPhoto(null);
-    if (fileInput.current) fileInput.current.value = ""; // so picking the same file again still fires onChange
-}
+    if (fileInput.current) fileInput.current.value = "";
+  }
 
-function pickPhoto(file: File | undefined) {
-    if (!file) { clearPhoto(); return; }
+  function pickPhoto(file: File | undefined) {
+    if (!file) {
+      clearPhoto();
+      return;
+    }
     if (!PostPhoto(maxPhotoBytes).safeParse({ type: file.type, size: file.size }).success) {
-        clearPhoto();
-        setErrorMes(PHOTO_ERROR);
-        setStatus("error");
-        return;
+      clearPhoto();
+      setErrorMessage(PHOTO_ERROR);
+      setStatus("error");
+      return;
     }
     setPhoto(file);
-    if (status === "error") setStatus(title.trim() === "" ? "empty" : "ready");
-}
+    if (status === "error") setStatus(title.trim() ? "ready" : "empty");
+  }
 
-//submit
-async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    // aria-disabled doesn't block clicks; this does
-    if (status === "posting") return;
-    if (title.trim() === "") { // `required` lets a title of only spaces through
-        setErrorMes("Title is required.");
-        setStatus("error");
-        return;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current) return;
+    if (!title.trim()) {
+      setErrorMessage("Title is required.");
+      setStatus("error");
+      return;
     }
+    pending.current = true;
     setStatus("posting");
+    onPostingChange(true);
 
-    // multipart, so the photo can travel with the text; the browser sets the Content-Type boundary
     const form = new FormData();
     form.set("title", title);
     form.set("content", content);
     if (photo) form.set("photo", photo);
 
-    try{
-    //sends the post to API
-    const res = await fetch("/api/posts", {
+    try {
+      const response = await fetch("/api/posts", {
         method: "POST",
         body: form,
-        // give up instead of "posting" forever; a photo gets longer to upload
-        signal: AbortSignal.timeout(photo ? 30_000 : 10_000)
-    }
-    )
-    if(res.ok){ //The post was successful, server saved the post to database.
+        signal: AbortSignal.timeout(photo ? 30_000 : 10_000),
+      });
+      if (response.ok) {
         setTitle("");
         setContent("");
         clearPhoto();
         setStatus("empty");
+        onPosted();
         router.refresh();
-    }else{
-        // 400 (title, photo type/size) and 503 (photo storage down) both carry a message
-        const err = await res.json().catch(() => null);
-        setErrorMes(err?.error?.message ?? "Could Not Reach Server, Try Again Later.");
-        setStatus("error");
-    }
-}catch (err){
-    if (err instanceof DOMException && err.name === "TimeoutError") {
-        // The server may still have saved it, so reload the list to show the truth.
-        setErrorMes("Not sure that saved. Check your posts below.");
+        return;
+      }
+      const error = await response.json().catch(() => null);
+      setErrorMessage(error?.error?.message ?? "Could Not Reach Server, Try Again Later.");
+      setStatus("error");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "TimeoutError") {
+        setErrorMessage("Not sure that saved. Check the feed before trying again.");
         router.refresh();
-    } else {
-        setErrorMes("Could Not Reach Server, Try Again Later.");
+      } else {
+        setErrorMessage("Could Not Reach Server, Try Again Later.");
+      }
+      setStatus("error");
+    } finally {
+      pending.current = false;
+      onPostingChange(false);
     }
-    setStatus("error");
-}
-}
+  }
 
-const canSubmit = status !== "posting" && title.trim() !== "";
+  const canSubmit = status !== "posting" && title.trim() !== "";
 
-return(
-    <form onSubmit={submit}>
-    <label>Title:
-        <input
-        id="title"
-        className="border"
-        required
-        value={title}
-        onChange={ (e) => {
-            const text = e.target.value;
-            setTitle(text);
-            setStatus(text.trim() === "" ? "empty" : "ready");
+  return (
+    <form method="post" onSubmit={submit} className="space-y-4">
+      <fieldset disabled={status === "posting"} className="min-w-0 space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="title" className="block font-semibold">Title</label>
+          <Input
+            id="title"
+            required
+            value={title}
+            placeholder="What are you sharing?"
+            onChange={(event) => {
+              const text = event.target.value;
+              setTitle(text);
+              setStatus(text.trim() === "" ? "empty" : "ready");
             }}
-        ></input>
-        </label>
-        <label>Content:
-        <textarea
-        className="border"
-        value={content}
-        onChange={ (e) => setContent(e.target.value)}
-        /></label>
-        <label className="block">Photo (optional, JPG, PNG or WebP, up to 5 MB):
-        <input
-        ref={fileInput}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="block"
-        onChange={ (e) => pickPhoto(e.target.files?.[0])}
-        /></label>
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="post-content" className="block font-semibold">Content</label>
+          <Textarea id="post-content" value={content} onChange={(event) => setContent(event.target.value)} rows={3} />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="post-photo" className="block font-semibold">Photo <span className="font-normal text-muted-foreground">(optional)</span></label>
+          <Input
+            id="post-photo"
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby="post-photo-hint"
+            onChange={(event) => pickPhoto(event.target.files?.[0])}
+          />
+          <p id="post-photo-hint" className="text-xs text-muted-foreground">JPG, PNG, or WebP, up to 5 MB</p>
+        </div>
         {preview && (
-            <div className="flex items-start gap-2">
-                <img src={preview} alt="Preview of the photo you picked" className="h-24 w-24 rounded object-cover" />
-                <button type="button" onClick={clearPhoto} className="rounded border px-2 py-1">Remove</button>
-            </div>
+          <div className="flex items-start gap-2">
+            <img src={preview} alt="Preview of the photo you picked" className="size-24 rounded-md object-cover" />
+            <Button type="button" variant="outline" size="sm" onClick={clearPhoto}>Remove</Button>
+          </div>
         )}
-        <p role="alert">{status === "error" ? errorMes : ""}</p>
-
-        <button type="submit" aria-disabled={!canSubmit}>Post</button>
+      </fieldset>
+      <p role="alert" className="text-sm text-destructive empty:absolute">{status === "error" ? errorMessage : ""}</p>
+      <div className="flex justify-end">
+        <Button type="submit" aria-disabled={!canSubmit}>{status === "posting" ? "Posting…" : "Post"}</Button>
+      </div>
     </form>
-)
+  );
 }
-

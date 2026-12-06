@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { ChatCircleIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useState, type ReactNode } from "react";
 import { CommentForm } from "./CommentForm";
 
 // Comments state diagram: docs/specs/posts/likes-comments.md
@@ -8,9 +11,9 @@ import { CommentForm } from "./CommentForm";
 
 export type FeedComment = { id: string; content: string; createdAt: string; author: { name: string } };
 
-type Props = { postId: string; initialCount: number };
+type Props = { postId: string; initialCount: number; children: ReactNode };
 
-export function Comments({ postId, initialCount }: Props) {
+export function Comments({ postId, initialCount, children }: Props) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [comments, setComments] = useState<FeedComment[]>([]);
@@ -43,48 +46,55 @@ export function Comments({ postId, initialCount }: Props) {
 
   return (
     <div>
-      <button type="button" onClick={toggle} aria-expanded={open} aria-controls={regionId} className="rounded border px-2 py-1">
-        Comments ({count})
-      </button>
+      <div className="flex flex-wrap items-start gap-2 border-t pt-3">
+        {children}
+        <Button
+          type="button"
+          variant={open ? "secondary" : "outline"}
+          size="sm"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={regionId}
+        >
+          <ChatCircleIcon aria-hidden="true" />
+          Comments ({count})
+        </Button>
+      </div>
 
-      {open && (
-        <div id={regionId} className="mt-2 space-y-3 border-l-2 border-neutral-200 pl-3">
-          {status === "loading" && (
-            <div>
-              <p className="sr-only">Loading comments…</p>
-              <div aria-hidden="true" className="animate-pulse space-y-2">
-                <div className="h-4 w-1/2 rounded bg-neutral-200" />
-                <div className="h-4 w-2/3 rounded bg-neutral-200" />
-              </div>
-            </div>
-          )}
+      <div id={regionId} hidden={!open} className="mt-3 space-y-3 rounded-md bg-muted/70 p-3">
+        {open && status === "loading" && (
+          <div role="status" className="space-y-2">
+            <p className="sr-only">Loading comments?</p>
+            <Skeleton aria-hidden="true" className="h-4 w-1/2" />
+            <Skeleton aria-hidden="true" className="h-4 w-2/3" />
+          </div>
+        )}
 
-          {status === "error" && (
-            <div role="alert" className="rounded-lg border border-red-300 p-2">
-              <p>Couldn&apos;t load comments.</p>
-              <button type="button" onClick={load}>Retry</button>
-            </div>
-          )}
+        {open && status === "error" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-card p-3">
+            <p role="alert" className="text-destructive">Couldn't load comments.</p>
+            <Button type="button" variant="outline" size="sm" onClick={load}>Retry</Button>
+          </div>
+        )}
 
-          {status === "ready" && (
-            <>
-              {comments.length === 0 ? (
-                <p>No comments yet. Be the first.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {comments.map((c) => (
-                    <li key={c.id}>
-                      <strong>{c.author.name}</strong>
-                      <p className="whitespace-pre-line">{c.content}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <CommentForm postId={postId} onAdded={added} />
-            </>
-          )}
-        </div>
-      )}
+        {open && status === "ready" && (
+          <>
+            {comments.length === 0 ? (
+              <p className="text-muted-foreground">No comments yet. Be the first.</p>
+            ) : (
+              <ul className="space-y-2">
+                {comments.map((comment) => (
+                  <li key={comment.id} className="rounded-md bg-card p-3">
+                    <strong className="font-semibold wrap-anywhere text-secondary">{comment.author.name}</strong>
+                    <p className="mt-1 wrap-anywhere whitespace-pre-line">{comment.content}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <CommentForm postId={postId} onAdded={added} />
+          </>
+        )}
+      </div>
     </div>
   );
 }

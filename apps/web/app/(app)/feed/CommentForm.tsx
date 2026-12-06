@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState } from "react";
 import type { FeedComment } from "./Comments";
 
@@ -55,11 +57,11 @@ export function CommentForm({ postId, onAdded }: Props) {
   const canSubmit = status !== "posting" && content.trim() !== "";
 
   return (
-    <form onSubmit={submit} className="space-y-1">
-      <label htmlFor={fieldId} className="block text-sm">Comment</label>
-      <textarea
+    <form method="post" onSubmit={submit} className="space-y-2">
+      <label htmlFor={fieldId} className="block text-sm font-semibold">Comment</label>
+      <Textarea
         id={fieldId}
-        className="block w-full border"
+        className="min-h-16"
         rows={2}
         readOnly={status === "posting"}
         value={content}
@@ -68,10 +70,10 @@ export function CommentForm({ postId, onAdded }: Props) {
           setStatus(e.target.value.trim() === "" ? "empty" : "ready");
         }}
       />
-      <p role="alert" className="text-sm text-red-600">{status === "error" ? errorMes : ""}</p>
-      <button type="submit" aria-disabled={!canSubmit} className="rounded border px-2 py-1">
+      <p role="alert" className="text-sm text-destructive empty:absolute">{status === "error" ? errorMes : ""}</p>
+      <Button type="submit" size="sm" aria-disabled={!canSubmit}>
         {status === "posting" ? "Posting…" : "Post comment"}
-      </button>
+      </Button>
     </form>
   );
 }

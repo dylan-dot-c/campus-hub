@@ -1,9 +1,11 @@
 import { currentUserId } from "@project/auth";
+import { MAX_ATTACHMENT_BYTES } from "@project/services";
 import { ChatsCircleIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { AppNavigation } from "@/components/AppNavigation";
 import { AccountMenu } from "@/components/AccountMenu";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { PostComposer, PostComposerTrigger } from "./posts/PostComposer";
 
 export default async function AppLayout({
   children,
@@ -12,7 +14,7 @@ export default async function AppLayout({
 }) {
   const userId = await currentUserId();
 
-  return (
+  const shell = (
     <div className="min-h-dvh bg-muted/70">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
@@ -32,16 +34,10 @@ export default async function AppLayout({
           <div className="flex items-center gap-2">
             {userId ? (
               <>
-                <Button
-                  variant={"link"}
-                  // href="/feed#title"
-                  aria-label="New post"
-                  title="New post"
-                  className="flex gap-2 items-center bg-primary  text-white hover:no-underline"
-                >
+                <PostComposerTrigger id="create-post-trigger" label="Create Post" className="max-md:size-8 max-md:p-0">
                   <PlusIcon aria-hidden="true" weight="bold" />
                   <span className="hidden md:block">Create Post</span>
-                </Button>
+                </PostComposerTrigger>
                 <AccountMenu />
               </>
             ) : (
@@ -71,4 +67,6 @@ export default async function AppLayout({
       </div>
     </div>
   );
+
+  return userId ? <PostComposer maxPhotoBytes={MAX_ATTACHMENT_BYTES}>{shell}</PostComposer> : shell;
 }

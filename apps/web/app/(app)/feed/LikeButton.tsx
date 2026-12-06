@@ -1,5 +1,7 @@
 "use client";
 
+import { ThumbsUpIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 
 // LikeButton state diagram: docs/specs/posts/likes-comments.md
@@ -46,16 +48,18 @@ export function LikeButton({ postId, initialLiked, initialCount }: Props) {
 
   return (
     <div>
-      <button
+      <Button
         type="button"
         onClick={press}
         aria-pressed={liked}
         aria-disabled={status === "saving"}
-        className={`rounded border px-2 py-1 ${liked ? "border-blue-600 font-bold text-blue-700" : "border-neutral-300"}`}
+        variant={liked ? "secondary" : "outline"}
+        size="sm"
       >
+        <ThumbsUpIcon aria-hidden="true" weight={liked ? "fill" : "regular"} />
         {liked ? "Liked" : "Like"} · {count}
-      </button>
-      <p role="alert" className="text-sm text-red-600">{status === "error" ? errorMes : ""}</p>
+      </Button>
+      <p role="alert" className="mt-1 text-xs text-destructive empty:absolute">{status === "error" ? errorMes : ""}</p>
     </div>
   );
 }

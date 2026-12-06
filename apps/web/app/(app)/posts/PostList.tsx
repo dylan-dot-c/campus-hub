@@ -1,6 +1,5 @@
-﻿import Link from "next/link";
 import { listPosts, photoUrl } from "@project/domain";
-import { buttonVariants } from "@/components/ui/button";
+import { PostComposerTrigger } from "./PostComposer";
 import { PostImage } from "./PostImage";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "America/New_York" });
@@ -12,7 +11,7 @@ export async function PostList({ userId }: { userId: string }) {
     return (
       <div className="space-y-3 rounded-md border border-dashed bg-muted/40 px-4 py-6 text-center">
         <p className="text-sm text-muted-foreground">No posts yet.</p>
-        <Link href="/feed#title" className={buttonVariants({ variant: "outline" })}>Write your first post</Link>
+        <PostComposerTrigger variant="outline">Write your first post</PostComposerTrigger>
       </div>
     );
   }
