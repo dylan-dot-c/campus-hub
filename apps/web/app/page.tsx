@@ -1,0 +1,24 @@
+// Boilerplate home page — public landing with a link to the health check
+// endpoint. Example branches replace this with their own app-specific UI.
+export default function Home() {
+  return (
+    <main className="space-y-8">
+      <header>
+        <h1 className="text-2xl font-bold">Starter Skeleton</h1>
+      </header>
+
+      <section className="rounded-lg border border-neutral-200 bg-neutral-50 p-6">
+        <p className="mb-4 text-neutral-600">
+          Welcome to the starter skeleton. The database is connected and ready.
+          Example branches add their own pages, API routes, and background workers here.
+        </p>
+        <a
+          href="/api/health"
+          className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+        >
+          Check health &rarr;
+        </a>
+      </section>
+    </main>
+  );
+}

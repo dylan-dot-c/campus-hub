@@ -1,12 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { FloppyDiskIcon, UserIcon } from "@phosphor-icons/react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { UpdateProfile } from "../../../packages/domain/src/schemas/profiles";
@@ -23,6 +16,11 @@ type Props = {
   initialValues: { [K in keyof Values]: string | null };
   colleges: { id: string; name: string }[];
 };
+const labels: Record<keyof Values, string> = {
+  name: "Name", description: "Description", linkedin: "LinkedIn URL", github: "GitHub URL",
+  profileUrl: "Avatar URL", collegeId: "College",
+};
+
 export default function ProfileForm({ initialValues, colleges }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<Values>({
@@ -52,7 +50,7 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
       const fieldErrors: Partial<Record<keyof Values, string>> = {};
       for (const issue of parsed.error.issues) {
         const field = issue.path[0] as keyof Values;
-        if (Object.hasOwn(values, field) && !fieldErrors[field]) fieldErrors[field] = issue.message;
+        if (field in labels && !fieldErrors[field]) fieldErrors[field] = issue.message;
       }
       setErrors(fieldErrors);
       const first = Object.keys(fieldErrors)[0];
@@ -90,113 +88,75 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
     }
   }
 
-  function fieldProps(field: keyof Values) {
+  const controlClass = "border block border-gray-300 rounded-md";
+  function fieldProps(field: keyof Values, id: string = field) {
     return {
-      id: field,
-      name: field,
-      value: values[field],
+      id, name: field, value: values[field], className: controlClass,
       "aria-invalid": Boolean(errors[field]),
-      "aria-describedby": errors[field] ? `${field}-error` : undefined,
+      "aria-describedby": errors[field] ? `${id}-error` : undefined,
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => edit(field, event.target.value),
     };
   }
-
-  function fieldError(field: keyof Values) {
-    return errors[field] && <p id={`${field}-error`} className="text-sm text-destructive" role="alert">{errors[field]}</p>;
+  function fieldError(field: keyof Values, id: string = field) {
+    return errors[field] && <p id={`${id}-error`} className="text-red-500" role="alert">{errors[field]}</p>;
   }
 
-  const saving = status === "saving";
-  const labelClass = "block text-sm font-semibold";
-
   return (
-    <form ref={form} method="post" onSubmit={submit} noValidate aria-busy={saving} className="space-y-5">
-      <fieldset disabled={saving} className="min-w-0 space-y-5">
-        <legend className="sr-only">Profile information</legend>
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-secondary">Profile details</h2>
-            <CardDescription>Introduce yourself to your campus community.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="min-w-0 space-y-2">
-                <label htmlFor="name" className={labelClass}>Name</label>
-                <Input {...fieldProps("name")} autoComplete="name" placeholder="Your name" />
-                {fieldError("name")}
-              </div>
-              <div className="min-w-0 space-y-2">
-                <label htmlFor="collegeId" className={labelClass}>College</label>
-                <NativeSelect {...fieldProps("collegeId")} className="w-full">
-                  <NativeSelectOption value="">Select your college</NativeSelectOption>
-                  {colleges.map((college) => (
-                    <NativeSelectOption key={college.id} value={college.id}>{college.name}</NativeSelectOption>
-                  ))}
-                </NativeSelect>
-                {fieldError("collegeId")}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="description" className={labelClass}>Bio</label>
-              <Textarea {...fieldProps("description")} rows={4} placeholder="Tell classmates a little about yourself" />
-              {fieldError("description")}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-secondary">Profile photo</h2>
-            <CardDescription>Add a link to a photo classmates can recognize.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
-            <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-accent text-accent-foreground">
-              {initialValues.profileUrl
-                ? <img src={initialValues.profileUrl} alt="Saved profile photo" className="size-full object-cover" />
-                : <UserIcon aria-hidden="true" className="size-7" weight="duotone" />}
-            </div>
-            <div className="min-w-0 flex-1 basis-full space-y-2 sm:basis-auto">
-              <label htmlFor="profileUrl" className={labelClass}>Photo URL</label>
-              <Input {...fieldProps("profileUrl")} type="url" placeholder="https://example.com/photo.jpg" />
-              {fieldError("profileUrl")}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-secondary">Social links</h2>
-            <CardDescription>Share where classmates can find you online.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="min-w-0 space-y-2">
-              <label htmlFor="linkedin" className={labelClass}>LinkedIn URL</label>
-              <Input {...fieldProps("linkedin")} type="url" placeholder="https://linkedin.com/in/your-name" />
+    <div>
+      <h1 className="text-2xl font-bold mb-4">Update Profile Information</h1>
+      <form ref={form} onSubmit={submit} noValidate className="space-y-4 max-w-4xl border border-gray-300 p-4">
+        <fieldset disabled={status === "saving"} className="space-y-4">
+          <legend className="sr-only">Profile information</legend>
+          <div>
+            <label htmlFor="name" className="block">Name</label>
+            <input {...fieldProps("name")} type="text" autoComplete="name" />
+            {fieldError("name")}
+          </div>
+          <div className="flex justify-between">
+            <div className="flex flex-col">
+              <label htmlFor="linkedin" className="block">LinkedIn URL</label>
+              <input {...fieldProps("linkedin")} type="text" />
               {fieldError("linkedin")}
             </div>
-            <div className="min-w-0 space-y-2">
-              <label htmlFor="github" className={labelClass}>GitHub URL</label>
-              <Input {...fieldProps("github")} type="url" placeholder="https://github.com/your-name" />
+            <div>
+              <label htmlFor="github" className="block">GitHub: </label>
+              <input {...fieldProps("github")} className={`${controlClass} w-auto`} type="text" />
               {fieldError("github")}
             </div>
-          </CardContent>
-        </Card>
-      </fieldset>
-
-      {status === "error" && <p role="alert" className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{message}</p>}
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {saving ? (
-          <span aria-disabled="true" className={buttonVariants({ variant: "outline", size: "lg", className: "opacity-50" })}>Cancel</span>
-        ) : (
-          <Link href="/profile" className={buttonVariants({ variant: "outline", size: "lg" })}>Cancel</Link>
-        )}
-        <Button type="submit" size="lg" disabled={saving || status === "saved"}>
-          <FloppyDiskIcon aria-hidden="true" data-icon="inline-start" />
-          {saving ? "Saving?" : "Save Profile"}
-        </Button>
-      </div>
-      <p role="status" aria-live="polite" className="sr-only">
-        {saving ? "Saving profile?" : status === "saved" ? message : ""}
-      </p>
-    </form>
+          </div>
+          <div>
+            <label htmlFor="avatar" className="block">Avatar URL</label>
+            <input {...fieldProps("profileUrl", "avatar")} type="text" />
+            {fieldError("profileUrl", "avatar")}
+          </div>
+          <div>
+            <label htmlFor="college" className="block">College</label>
+            <select {...fieldProps("collegeId", "college")}>
+              <option value="">Select your college</option>
+              {colleges.map((college) => <option key={college.id} value={college.id}>{college.name}</option>)}
+            </select>
+            {fieldError("collegeId", "college")}
+          </div>
+          <div>
+            <label htmlFor="standing" className="block">Standing</label>
+            <select id="standing" className={controlClass} disabled aria-describedby="standing-help" defaultValue="">
+              <option value="">Select your Standing</option>
+              {["Freshman", "Sophomore", "Junior", "Senior", "Graduate"].map((standing) => <option key={standing} value={standing}>{standing}</option>)}
+            </select>
+            <p id="standing-help" className="text-sm">Standing is not available to save yet.</p>
+          </div>
+          <div>
+            <label htmlFor="description" className="block">Description</label>
+            <textarea {...fieldProps("description")} cols={70} />
+            {fieldError("description")}
+          </div>
+          <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded-md">
+            {status === "saving" ? "Loading..." : "Save Profile"}
+          </button>
+        </fieldset>
+        <p role="status" aria-live="polite">{status === "saving" ? "Saving profile…" : status === "saved" ? message : ""}</p>
+        {status === "error" && <p role="alert" className="self-center text-sm text-red-600">{message}</p>}
+      </form>
+    </div>
   );
 }
