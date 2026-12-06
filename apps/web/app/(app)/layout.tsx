@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <SignOutButton />
           </>
         ) : (
-          <a href="/login" className="inline-flex items-center gap-1.5 text-brand underline underline-offset-2">
+          <a href="/auth/login" className="inline-flex items-center gap-1.5 text-brand underline underline-offset-2">
             <SignInIcon aria-hidden="true" className="size-4" />
             Sign in
           </a>

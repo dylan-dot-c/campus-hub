@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 async function ProfileEditor({ userId }: { userId: string }) {
   const [profile, colleges] = await Promise.all([getProfile(userId), listColleges()]);
-  if (!profile) return <section><h2>Profile not found</h2><p>No profile exists for your current account.</p><a href="/signup">Create an account</a></section>;
+  if (!profile) return <section><h2>Profile not found</h2><p>No profile exists for your current account.</p><a href="/auth/signup">Create an account</a></section>;
   const { name, description, linkedin, github, profileUrl, collegeId } = profile;
   return <ProfileForm initialValues={{ name, description, linkedin, github, profileUrl, collegeId }} colleges={colleges} />;
 }
@@ -17,7 +17,7 @@ async function ProfileEditor({ userId }: { userId: string }) {
 // gate before streaming starts — a redirect inside Suspense would arrive after the shell
 export default async function Page() {
   const userId = await currentUserId();
-  if (!userId) redirect("/login");
+  if (!userId) redirect("/auth/login");
   return <div>
     <Suspense fallback={<Loading />}><ProfileEditor userId={userId} /></Suspense>
   </div>;

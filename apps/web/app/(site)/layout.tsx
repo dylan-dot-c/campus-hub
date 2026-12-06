@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <header className="border-b bg-card">
         <nav
           aria-label="Main navigation"
@@ -19,14 +19,14 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <div className="hidden items-center justify-center gap-5 text-sm font-medium text-secondary md:flex">
             <Link href="/#features" className="hover:underline underline-offset-4">Features</Link>
             <Link href="/#campuses" className="hover:underline underline-offset-4">CUNY Campuses</Link>
-            <Link href="/login" className="hover:underline underline-offset-4">Log In</Link>
+            <Link href="/auth/login" className="hover:underline underline-offset-4">Log In</Link>
           </div>
-          <Link href="/signup" className={buttonVariants({ size: "lg", className: "justify-self-end" })}>
+          <Link href="/auth/signup" className={buttonVariants({ size: "lg", className: "justify-self-end" })}>
             Get Started
           </Link>
         </nav>
       </header>
       {children}
-    </>
+    </div>
   );
 }

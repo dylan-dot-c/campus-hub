@@ -8,7 +8,7 @@ export default function SignOutButton() {
 
   async function signOut() {
     await fetch("/api/sessions", { method: "DELETE" });
-    router.push("/login");
+    router.push("/auth/login");
     router.refresh();
   }
 

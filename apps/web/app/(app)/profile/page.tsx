@@ -58,7 +58,7 @@ function ProfileDetailsSkeleton() {
 // gate before streaming starts — a redirect inside Suspense would arrive after the shell
 export default async function ProfilePage() {
   const userId = await currentUserId();
-  if (!userId) redirect("/login");
+  if (!userId) redirect("/auth/login");
 
   return (
     <main className="space-y-6">

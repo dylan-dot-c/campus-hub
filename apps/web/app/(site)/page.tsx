@@ -60,7 +60,7 @@ export default function Home() {
               between classes into real friendships with your verified <span className="font-mono text-xs">.cuny.edu</span> email.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-11 px-6" })}>
+              <Link href="/auth/signup" className={buttonVariants({ size: "lg", className: "h-11 px-6" })}>
                 Join with .cuny.edu
               </Link>
               <a href="#features" className={buttonVariants({ variant: "outline", size: "lg", className: "h-11 px-6 text-secondary" })}>
@@ -106,7 +106,7 @@ export default function Home() {
                 easier to meet peers at Lehman and across CUNY.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Link href="/signup" className={buttonVariants({ size: "lg", className: "h-10 px-5 focus-visible:ring-white" })}>
+                <Link href="/auth/signup" className={buttonVariants({ size: "lg", className: "h-10 px-5 focus-visible:ring-white" })}>
                   Create Free Account
                 </Link>
                 <span className="text-xs font-medium text-white/90">

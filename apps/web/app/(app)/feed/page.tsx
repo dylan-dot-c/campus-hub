@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function FeedPage() {
   const userId = await currentUserId();
-  if (!userId) redirect("/login");
+  if (!userId) redirect("/auth/login");
 
   return (
     <>
