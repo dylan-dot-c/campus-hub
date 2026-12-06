@@ -18,17 +18,24 @@ async function ProfileDetails({ userId }: { userId: string }) {
     return (
       <section className="rounded-lg border bg-card p-5">
         <h1 className="text-2xl font-bold">Profile not found</h1>
-        <p className="mt-2 text-sm text-muted-foreground">No profile exists for your current account.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          No profile exists for your current account.
+        </p>
       </section>
     );
   }
 
-  const { name, description, linkedin, github, profileUrl, collegeId } = profile;
+  const { name, description, linkedin, github, profileUrl, collegeId } =
+    profile;
   const college = collegeId ? await getCollege(collegeId) : null;
-  const empty = !name && !description && !linkedin && !github && !profileUrl && !college;
+  const empty =
+    !name && !description && !linkedin && !github && !profileUrl && !college;
 
   return (
-    <section aria-labelledby="profile-title" className="overflow-hidden rounded-lg border bg-card">
+    <section
+      aria-labelledby="profile-title"
+      className="overflow-hidden rounded-lg border bg-card"
+    >
       <div className="relative h-28 bg-brand sm:h-40">
         <Image
           src="/landing/campus-quad.jpg"
@@ -42,29 +49,75 @@ async function ProfileDetails({ userId }: { userId: string }) {
         <div className="relative -mt-9 mb-3 flex items-end justify-between gap-3 sm:-mt-11">
           <div className="grid size-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-full border-4 border-card bg-accent text-accent-foreground sm:size-[5.5rem]">
             {/* Profile photos may come from any HTTP(S) host. */}
-            {profileUrl
-              ? <img src={profileUrl} alt="Profile photo" className="size-full object-cover" />
-              : <UserIcon aria-hidden="true" className="size-8" weight="duotone" />}
+            {profileUrl ? (
+              <img
+                src={profileUrl}
+                alt="Profile photo"
+                className="size-full object-cover"
+              />
+            ) : (
+              <UserIcon
+                aria-hidden="true"
+                className="size-8"
+                weight="duotone"
+              />
+            )}
           </div>
-          <Link href="/profile/edit" className={buttonVariants({ variant: "outline", className: "mb-0.5" })}>
+          <Link
+            href="/profile/edit"
+            className={buttonVariants({
+              variant: "outline",
+              className: "mb-0.5",
+            })}
+          >
             <PencilSimpleIcon aria-hidden="true" />
             Edit Profile
           </Link>
         </div>
-        <h1 id="profile-title" className="text-2xl font-bold break-words text-secondary sm:text-3xl md:text-3xl">
+        <h1
+          id="profile-title"
+          className="text-2xl font-bold break-words text-secondary sm:text-3xl md:text-3xl"
+        >
           {name || "Your profile"}
         </h1>
-        {college && <p className="mt-1 text-sm text-muted-foreground">{college.name}</p>}
+        {college && (
+          <p className="mt-1 text-sm text-muted-foreground">{college.name}</p>
+        )}
         {empty && (
           <p className="mt-3 text-sm text-muted-foreground">
-            Your profile is empty. Add your name, college, a short bio, and your links.
+            Your profile is empty. Add your name, college, a short bio, and your
+            links.
           </p>
         )}
-        {description && <p className="mt-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-line">{description}</p>}
+        {description && (
+          <p className="mt-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
+            {description}
+          </p>
+        )}
         {(linkedin || github) && (
           <ul className="mt-3 flex flex-wrap gap-4 text-sm">
-            {linkedin && <li><a href={linkedin} rel="noopener noreferrer" className={linkClass}>LinkedIn</a></li>}
-            {github && <li><a href={github} rel="noopener noreferrer" className={linkClass}>GitHub</a></li>}
+            {linkedin && (
+              <li>
+                <a
+                  href={linkedin}
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  LinkedIn
+                </a>
+              </li>
+            )}
+            {github && (
+              <li>
+                <a
+                  href={github}
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  GitHub
+                </a>
+              </li>
+            )}
           </ul>
         )}
       </div>
@@ -94,8 +147,16 @@ export default async function ProfilePage() {
       <Suspense fallback={<ProfileDetailsSkeleton />}>
         <ProfileDetails userId={userId} />
       </Suspense>
-      <section aria-labelledby="my-posts-title" className="rounded-lg border bg-card p-4 sm:p-6">
-        <h2 id="my-posts-title" className="mb-4 border-b pb-3 text-lg text-secondary">My Posts</h2>
+      <section
+        aria-labelledby="my-posts-title"
+        className="rounded-lg border bg-card p-4 sm:p-6"
+      >
+        <h2
+          id="my-posts-title"
+          className="mb-4 border-b pb-3 text-lg text-secondary"
+        >
+          My Posts
+        </h2>
         <Suspense fallback={<PostListSkeleton />}>
           <PostList userId={userId} />
         </Suspense>

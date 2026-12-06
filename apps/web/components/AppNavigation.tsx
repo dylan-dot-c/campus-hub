@@ -24,12 +24,20 @@ export function AppNavigation() {
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? "page" : active ? "location" : undefined}
+            aria-current={
+              pathname === href ? "page" : active ? "location" : undefined
+            }
             className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring md:flex-row md:justify-start md:gap-3 md:text-sm ${
-              active ? "bg-success text-success-foreground" : "text-secondary hover:bg-accent"
+              active
+                ? "bg-success text-success-foreground"
+                : "text-secondary hover:bg-accent"
             }`}
           >
-            <Icon aria-hidden="true" className="size-5" weight={active ? "fill" : "regular"} />
+            <Icon
+              aria-hidden="true"
+              className="size-5"
+              weight={active ? "fill" : "regular"}
+            />
             {label}
           </Link>
         );
