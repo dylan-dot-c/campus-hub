@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "../../apps/web/node_modules/next/constants";
 import nextConfig from "../../apps/web/next.config";
 
 const { startTelemetry } = vi.hoisted(() => ({ startTelemetry: vi.fn() }));
@@ -25,8 +26,8 @@ async function register() {
 }
 
 describe("web telemetry startup", () => {
-  it("loads the telemetry SDK through Node rather than bundling it", () => {
-    expect(nextConfig.serverExternalPackages).toContain("@microsoft/opentelemetry");
+  it.each([PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD])("keeps the telemetry SDK external in %s", (phase) => {
+    expect(nextConfig(phase).serverExternalPackages).toContain("@microsoft/opentelemetry");
   });
 
   it.each(["edge", undefined])("does not start telemetry for runtime %s", async (runtime) => {
