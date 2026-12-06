@@ -4,6 +4,23 @@ import type { Metadata } from "next";
 import { currentUserId } from "@project/auth";
 import SignOutButton from "@/components/SignOutButton";
 import "./globals.css";
+import { Instrument_Sans, Inter, Source_Code_Pro } from "next/font/google";
+import { SignInIcon } from "@phosphor-icons/react/ssr";
+import { cn } from "@/lib/utils";
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument-sans",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
+const sourceCodePro = Source_Code_Pro({
+  subsets: ["latin"],
+  weight: "500",
+  variable: "--font-source-code-pro",
+});
 
 export const metadata: Metadata = {
   title: "Starter Skeleton",
@@ -14,17 +31,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const userId = await currentUserId();
 
   return (
-    <html lang="en">
-      <body className="mx-auto max-w-2xl px-4 py-10 font-sans text-neutral-900 antialiased">
+    <html lang="en" className={cn(instrumentSans.variable, inter.variable, sourceCodePro.variable)}>
+      <body className="mx-auto max-w-2xl px-4 py-10 antialiased">
         <header className="mb-8 flex justify-end gap-4 text-sm">
           {userId ? (
             <>
-              <a href="/feed" className="text-blue-600 underline underline-offset-2">Feed</a>
-              <a href="/profile" className="text-blue-600 underline underline-offset-2">Profile</a>
+              <a href="/feed" className="text-brand underline underline-offset-2">Feed</a>
+              <a href="/profile" className="text-brand underline underline-offset-2">Profile</a>
               <SignOutButton />
             </>
           ) : (
-            <a href="/login" className="text-blue-600 underline underline-offset-2">
+            <a href="/login" className="inline-flex items-center gap-1.5 text-brand underline underline-offset-2">
+              <SignInIcon aria-hidden="true" className="size-4" />
               Sign in
             </a>
           )}
