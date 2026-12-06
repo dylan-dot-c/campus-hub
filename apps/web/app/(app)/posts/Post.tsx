@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 // schema file only (zod, no database), like ProfileForm does
-import { PHOTO_ERROR, PostPhoto } from "../../../../packages/domain/src/schemas/post";
+import { PHOTO_ERROR, PostPhoto } from "../../../../../packages/domain/src/schemas/post";
 
 // maxPhotoBytes comes from page.tsx (MAX_ATTACHMENT_BYTES in storage.ts), so
 // this check and the server's always agree. The server check is the real one.
