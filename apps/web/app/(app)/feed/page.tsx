@@ -12,7 +12,7 @@ export default async function FeedPage() {
   if (!userId) redirect("/auth/login");
 
   return (
-    <>
+    <main className="space-y-5">
       <h1>Feed</h1>
       {/* the form refreshes the page's server data on success, so the new post appears in the list */}
       <Post maxPhotoBytes={MAX_ATTACHMENT_BYTES} />
@@ -20,6 +20,6 @@ export default async function FeedPage() {
       <Suspense fallback={<FeedListSkeleton />}>
         <FeedList userId={userId} />
       </Suspense>
-    </>
+    </main>
   );
 }

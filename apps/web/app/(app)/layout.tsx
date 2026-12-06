@@ -1,27 +1,43 @@
 import { currentUserId } from "@project/auth";
-import { SignInIcon } from "@phosphor-icons/react/ssr";
-import SignOutButton from "@/components/SignOutButton";
+import { ChatsCircleIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
+import { AppNavigation } from "@/components/AppNavigation";
+import { AccountMenu } from "@/components/AccountMenu";
+import { buttonVariants } from "@/components/ui/button";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const userId = await currentUserId();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <header className="mb-8 flex justify-end gap-4 text-sm">
-        {userId ? (
-          <>
-            <a href="/feed" className="text-brand underline underline-offset-2">Feed</a>
-            <a href="/profile" className="text-brand underline underline-offset-2">Profile</a>
-            <SignOutButton />
-          </>
-        ) : (
-          <a href="/auth/login" className="inline-flex items-center gap-1.5 text-brand underline underline-offset-2">
-            <SignInIcon aria-hidden="true" className="size-4" />
-            Sign in
-          </a>
-        )}
+    <div className="min-h-dvh bg-muted/70">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+          <Link href="/feed" className="inline-flex items-center gap-2 font-heading font-bold text-brand sm:text-lg">
+            <span className="grid size-8 place-items-center rounded-md bg-brand text-white">
+              <ChatsCircleIcon aria-hidden="true" className="size-5" weight="fill" />
+            </span>
+            Campus Hub
+          </Link>
+          <div className="flex items-center gap-2">
+            {userId ? (
+              <>
+                <Link href="/feed#title" aria-label="New post" title="New post" className={buttonVariants({ size: "icon" })}>
+                  <PlusIcon aria-hidden="true" weight="bold" />
+                </Link>
+                <AccountMenu />
+              </>
+            ) : (
+              <Link href="/auth/login" className={buttonVariants({ variant: "outline" })}>Sign in</Link>
+            )}
+          </div>
+        </div>
       </header>
-      {children}
+      <div className={userId
+        ? "mx-auto max-w-7xl gap-5 px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:pb-8 lg:grid-cols-[14rem_minmax(0,1fr)]"
+        : "mx-auto max-w-7xl px-4 py-5 sm:px-6"}>
+        {userId && <div><AppNavigation /></div>}
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

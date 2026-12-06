@@ -18,7 +18,7 @@ async function ProfileEditor({ userId }: { userId: string }) {
 export default async function Page() {
   const userId = await currentUserId();
   if (!userId) redirect("/auth/login");
-  return <div>
+  return <main className="max-w-2xl">
     <Suspense fallback={<Loading />}><ProfileEditor userId={userId} /></Suspense>
-  </div>;
+  </main>;
 }
