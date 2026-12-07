@@ -19,9 +19,9 @@ actions all ask the same function, `currentUserId()`.
 - `currentUserId(): Promise<string | null>` reads the session cookie, hashes
   the token, and returns the `studentId` of a matching, unexpired `Session`
   row — or `null`.
-- **Signed out**: pages redirect to `/login`; route handlers return 401
+- **Signed out**: pages redirect to `/auth/login`; route handlers return 401
   `{ error: { code: "UNAUTHENTICATED", message } }`.
-- **Public surface**: landing (`/`), `/login`, `/signup`, `/api/health`,
+- **Public surface**: landing (`/`), `/auth/login`, `/auth/signup`, `/api/health`,
   `GET /api/colleges`, signup (`POST /api/students`), and sign-in /
   sign-out (`/api/sessions`). Everything else is gated.
 
@@ -74,12 +74,13 @@ than `GET`, `HEAD`, or `OPTIONS`:
 
 ## Pages
 
-- `/login`: email + password form posting to `POST /api/sessions`; on
+- `/auth/login`: email + password form posting to `POST /api/sessions`; on
   success it navigates to `/feed`; on 401 it shows one generic error.
-- The root layout's header shows "Feed" (`/feed`), "Profile" (`/profile`)
-  and a sign-out button when signed in, and only a sign-in link when not.
+- The signed-in layout shows Feed and Profile in the shared navigation and
+  exposes sign-out in the header?s profile menu.
+- The public login and signup views share the [auth page layout](students/auth-pages.md).
 - After signup the student lands on `/profile/edit`; saving there goes to
-  `/profile`. `/feed`, `/profile` and `/profile/edit` redirect to `/login`
+  `/profile`. `/feed`, `/profile` and `/profile/edit` redirect to `/auth/login`
   when signed out.
 
 ## Constraints & decisions

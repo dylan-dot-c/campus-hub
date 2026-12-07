@@ -1,8 +1,16 @@
 
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import path from "node:path";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/login", destination: "/auth/login", permanent: true },
+      { source: "/signup", destination: "/auth/signup", permanent: true },
+    ];
+  },
+
   // PGlite ships WASM; let Node load it directly instead of bundling.
   serverExternalPackages: [
     "@electric-sql/pglite",
@@ -27,4 +35,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default (phase: string): NextConfig => ({
+  ...nextConfig,
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+});

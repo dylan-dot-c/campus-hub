@@ -10,11 +10,12 @@ without creating a duplicate profile or losing edits when a request fails.
 
 ## Where it lives
 
-- `apps/web/app/profile/edit/page.tsx`: loads the current profile and colleges
+- `apps/web/app/(app)/profile/edit/page.tsx`: loads the current profile and colleges
   (`loading.tsx` and `error.tsx` beside it).
-- `apps/web/app/profile/page.tsx`: the profile view, where a save lands; see
+- `apps/web/app/(app)/profile/page.tsx`: the profile view, where a save lands; see
   [view-profile](view-profile.md).
 - `apps/web/components/ProfileForm.tsx`: edits and saves profile fields.
+- `apps/web/components/ui/`: shared shadcn Card, Input, Textarea, Native Select, and Button controls.
 - `apps/web/app/api/profiles/me/route.ts`: `PATCH /api/profiles/me`.
 - `packages/domain/src/schemas/profiles.ts`: `UpdateProfile` validation.
 - `packages/domain/src/queries/profiles.ts`: user-scoped read and update.
@@ -29,15 +30,21 @@ without creating a duplicate profile or losing edits when a request fails.
   It never loads a Student record or password hash for the form.
 - Existing values populate the form. Null values display as empty inputs.
   An existing profile with all optional fields empty is editable.
-- A missing profile displays a not-found state; editing does not create one.
-  Missing identity displays a sign-in-required state. Identity currently
-  uses the development stub described in [auth](../auth.md).
+- A missing profile displays a not-found state. Signed-out visitors go to
+  `/auth/login`, following the [auth contract](../auth.md).
 - The form uses `name`, `description`, `linkedin`, `github`, `profileUrl`,
   and `collegeId` consistently. Name is the first field. College option values are database IDs, with
   college names as labels. No selection means no college.
-- The form retains its original heading, bordered layout, field order, and
-  blue Save Profile button. Standing is visible but disabled, with an
-  explanation that it cannot be saved yet; the data model has no such field.
+- The editor sits within the signed-in shell and opens with an Edit Profile
+  heading and a back link to `/profile`. The form groups name, college, and
+  bio under Profile details, followed by the avatar URL under Profile photo
+  and LinkedIn and GitHub under Social links. The photo section displays the
+  saved avatar or a fallback icon.
+- The form uses the shared Campus Hub colors and shadcn controls. Fields
+  stack on mobile, and paired fields can sit side by side on wider screens.
+  A green Save Profile action and a secondary Cancel link sit below the
+  fields. Cancel returns to `/profile` without saving. The form displays
+  only fields the MVP can save.
 - `PATCH /api/profiles/me` derives identity, validates input, and updates
   only the profile whose `studentId` equals the derived identity.
 - Requests contain at least one editable field. Unknown fields, including
@@ -90,6 +97,7 @@ with inputs, focuses the first invalid field, and announces save feedback.
 | State / input | Behavior |
 |---|---|
 | Existing description on page load | Form displays the saved description |
+| Student selects Cancel after editing | `/profile` opens with the previously saved values |
 | PATCH `{ "description": "Hello" }` | Saves the current student's description |
 | PATCH `{ "github": "" }` | Clears GitHub to null |
 | PATCH `{ "studentId": "someone-else" }` | 400 VALIDATION; no write |
@@ -115,6 +123,8 @@ with inputs, focuses the first invalid field, and announces save feedback.
 - Use only the keyboard to edit, select a college, submit invalid data,
   correct it, and save. Record actual screen-reader announcements during
   manual verification; no transcript is assumed by this spec.
+- Check the editor on a narrow phone and at desktop width. Verify the shared
+  navigation, field groups, visible focus, and that Cancel discards local edits.
 
 ## Constraints & decisions
 
@@ -123,7 +133,9 @@ with inputs, focuses the first invalid field, and announces save feedback.
   package, following [monorepo](../monorepo.md).
 - `name` is a nullable column added by migration
   `0004_profile_name.sql`, so existing profiles stay valid with no name.
-  Editing adds no dependencies.
+- Use the existing Base UI shadcn setup, adding missing components through the
+  configured registry. The college picker uses the native select control for
+  its mobile interaction and existing form behavior.
 - The existing public list and empty-profile creation endpoints remain
   described by [profiles](profiles.md); the editing form does not use them.
 

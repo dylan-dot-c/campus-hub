@@ -1,19 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Button } from "./ui/button";
 
 export default function SignOutButton() {
   const router = useRouter();
 
   async function signOut() {
     await fetch("/api/sessions", { method: "DELETE" });
-    router.push("/login");
+    router.push("/auth/login");
     router.refresh();
   }
 
   return (
-    <button type="button" onClick={signOut} className="text-blue-600 underline underline-offset-2">
+    <Button type="button" variant={"destructive"} onClick={signOut}>
       Sign out
-    </button>
+    </Button>
   );
 }

@@ -20,7 +20,7 @@ attention each post got and whether you already liked it.
   by comments and the feed
 - `apps/web/app/api/posts/[id]/like/route.ts`: `PUT` and `DELETE`
 - `apps/web/app/api/posts/[id]/comments/route.ts`: `GET` and `POST`
-- `apps/web/app/feed/`: on each post in `FeedList.tsx`, `LikeButton.tsx`,
+- `apps/web/app/(app)/feed/`: on each post in `FeedList.tsx`, `LikeButton.tsx`,
   `Comments.tsx` (toggle, list, loading and error) and `CommentForm.tsx`
 - `packages/domain/tests/comment-schema.test.ts`: schema tests
 - `tests/integration/likes-comments.test.ts`: query tests against PGlite
