@@ -9,6 +9,7 @@ let prisma: PrismaClient;
 let patch: typeof import("../../apps/web/app/api/profiles/me/route").PATCH;
 let getProfile: typeof import("../../packages/domain/src/queries/profiles").getProfile;
 let getPublicProfile: typeof import("../../packages/domain/src/queries/profiles").getPublicProfile;
+let getProfileAvatar: typeof import("../../packages/domain/src/queries/profiles").getProfileAvatar;
 let listPosts: typeof import("../../packages/domain/src/queries/posts").listPosts;
 
 beforeAll(async () => {
@@ -17,9 +18,10 @@ beforeAll(async () => {
   prisma = (await import("@project/db")).prisma;
   ({ getProfile } = await import("../../packages/domain/src/queries/profiles"));
   ({ getPublicProfile } = await import("../../packages/domain/src/queries/profiles"));
+  ({ getProfileAvatar } = await import("../../packages/domain/src/queries/profiles"));
   ({ listPosts } = await import("../../packages/domain/src/queries/posts"));
   ({ PATCH: patch } = await import("../../apps/web/app/api/profiles/me/route"));
-  await prisma.student.create({ data: { id: "profile-owner", email: "owner@cuny.edu", passwordHash: "test", profile: { create: {} } } });
+  await prisma.student.create({ data: { id: "profile-owner", email: "owner@cuny.edu", passwordHash: "test", profile: { create: { profileUrl: "https://example.test/avatar" } } } });
   await prisma.student.create({ data: { id: "profile-other", email: "other@cuny.edu", passwordHash: "test", profile: { create: { description: "Private edits" } } } });
   await prisma.college.create({ data: { id: "profile-college", name: "Test college" } });
 }, 30000);
@@ -89,6 +91,13 @@ describe("profile editing endpoint", () => {
 });
 
 describe("public profile queries", () => {
+  it("reads only the current profile photo for the signed-in header", async () => {
+    const avatar = await getProfileAvatar("profile-owner");
+    expect(avatar).toEqual({ profileUrl: "https://example.test/avatar" });
+    expect(Object.keys(avatar!)).toEqual(["profileUrl"]);
+    expect(await getProfileAvatar("missing-profile")).toBeNull();
+  });
+
   it("returns only public profile fields by student id", async () => {
     const profile = await getPublicProfile("profile-other");
     expect(profile).toMatchObject({ studentId: "profile-other", description: "Private edits" });

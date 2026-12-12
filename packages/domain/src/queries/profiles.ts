@@ -28,6 +28,14 @@ export function getPublicProfile(userId: string) {
   });
 }
 
+// Minimal current-user read for the signed-in header avatar.
+export function getProfileAvatar(userId: string) {
+  return prisma.profile.findUnique({
+    where: { studentId: userId },
+    select: { profileUrl: true },
+  });
+}
+
 // creates a profile with studentId
 export function createProfile(userId: string, input: CreateProfileInput) {
   return prisma.profile.create({ data: { studentId: userId, ...input } });
