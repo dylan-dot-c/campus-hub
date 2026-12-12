@@ -6,6 +6,8 @@ export function listPosts(userId: string) {
   return prisma.post.findMany({ where: { studentId: userId }, orderBy: { createdAt: "desc" } });
 }
 
+export const listProfilePosts = listPosts;
+
 export function createPost(userId: string, input: CreatePostInput) {
   return prisma.post.create({ data: { studentId: userId, ...input } });
 }

@@ -24,7 +24,7 @@ beforeAll(async () => {
   });
   await prisma.profile.createMany({
     data: [
-      { studentId: "jane", name: "Jane Doe", description: "Private bio" },
+      { studentId: "jane", name: "Jane Doe", description: "Private bio", profileUrl: "https://example.test/jane.png" },
       { studentId: "marcus", name: "Marcus Lee" },
       { studentId: "priya", name: "   " }, // blank name → fallback
     ],
@@ -78,7 +78,7 @@ describe("createComment", () => {
     const comment = await comments.createComment("jane", "post", { content: "  Try the 3rd floor  " });
     expect(comment).toEqual({
       id: expect.any(String), content: "Try the 3rd floor", createdAt: expect.any(Date),
-      author: { name: "Jane Doe" },
+      author: { id: "jane", name: "Jane Doe", profileUrl: "https://example.test/jane.png" },
     });
   });
 
@@ -127,9 +127,9 @@ describe("listComments", () => {
     await comments.createComment("jane", "post", { content: "Hello" });
     const [comment] = (await comments.listComments("post"))!;
     expect(Object.keys(comment!).sort()).toEqual(["author", "content", "createdAt", "id"]);
-    expect(Object.keys(comment!.author)).toEqual(["name"]);
+    expect(Object.keys(comment!.author).sort()).toEqual(["id", "name", "profileUrl"]);
     const json = JSON.stringify(comment);
-    for (const secret of ["jane@qc.cuny.edu", "Private bio", "studentId", "passwordHash", '"jane"']) {
+    for (const secret of ["jane@qc.cuny.edu", "Private bio", "studentId", "passwordHash"]) {
       expect(json).not.toContain(secret);
     }
   });

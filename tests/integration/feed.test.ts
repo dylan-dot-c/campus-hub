@@ -22,7 +22,7 @@ beforeAll(async () => {
   // Jane has a name, Sam has a profile with no name, Priya has no profile at all
   await prisma.profile.createMany({
     data: [
-      { studentId: "jane", name: "Jane Doe", description: "Private bio", github: "https://github.com/jane" },
+      { studentId: "jane", name: "Jane Doe", description: "Private bio", github: "https://github.com/jane", profileUrl: "https://example.test/jane.png" },
       { studentId: "sam" },
     ],
   });
@@ -52,7 +52,7 @@ describe("listFeed", () => {
     expect(Object.keys(post!).sort()).toEqual([
       "author", "commentCount", "content", "createdAt", "id", "likeCount", "likedByMe", "photoUrl", "title",
     ]);
-    expect(post!.author).toEqual({ name: "Jane Doe" });
+    expect(post!.author).toEqual({ id: "jane", name: "Jane Doe", profileUrl: "https://example.test/jane.png" });
     const json = JSON.stringify(post);
     for (const secret of ["jane@qc.cuny.edu", "Private bio", "github.com/jane", "studentId", "passwordHash"]) {
       expect(json).not.toContain(secret);

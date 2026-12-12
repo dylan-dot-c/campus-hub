@@ -22,8 +22,9 @@ type Values = {
 type Props = {
   initialValues: { [K in keyof Values]: string | null };
   colleges: { id: string; name: string }[];
+  profileHref: string;
 };
-export default function ProfileForm({ initialValues, colleges }: Props) {
+export default function ProfileForm({ initialValues, colleges, profileHref }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<Values>({
     name: initialValues.name ?? "",
@@ -78,7 +79,7 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
       }
       setStatus("saved");
       setMessage("Profile saved");
-      router.push("/profile");
+      router.push(profileHref);
     } catch {
       setStatus("error");
       setMessage(controller.signal.aborted
@@ -187,7 +188,7 @@ export default function ProfileForm({ initialValues, colleges }: Props) {
         {saving ? (
           <span aria-disabled="true" className={buttonVariants({ variant: "outline", size: "lg", className: "opacity-50" })}>Cancel</span>
         ) : (
-          <Link href="/profile" className={buttonVariants({ variant: "outline", size: "lg" })}>Cancel</Link>
+          <Link href={profileHref} className={buttonVariants({ variant: "outline", size: "lg" })}>Cancel</Link>
         )}
         <Button type="submit" size="lg" disabled={saving || status === "saved"}>
           <FloppyDiskIcon aria-hidden="true" data-icon="inline-start" />

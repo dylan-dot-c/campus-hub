@@ -24,7 +24,7 @@ async function ProfileEditor({ userId }: { userId: string }) {
     );
   }
   const { name, description, linkedin, github, profileUrl, collegeId } = profile;
-  return <ProfileForm initialValues={{ name, description, linkedin, github, profileUrl, collegeId }} colleges={colleges} />;
+  return <ProfileForm initialValues={{ name, description, linkedin, github, profileUrl, collegeId }} colleges={colleges} profileHref={`/profile/${userId}`} />;
 }
 
 // gate before streaming starts — a redirect inside Suspense would arrive after the shell
@@ -34,7 +34,7 @@ export default async function Page() {
   return (
     <main className="mx-auto max-w-3xl space-y-5">
       <header className="space-y-2">
-        <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-medium text-brand underline-offset-4 hover:underline">
+        <Link href={`/profile/${userId}`} className="inline-flex items-center gap-2 text-sm font-medium text-brand underline-offset-4 hover:underline">
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           Back to Profile
         </Link>

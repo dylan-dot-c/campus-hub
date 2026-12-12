@@ -35,7 +35,7 @@ Students need to see who wrote a post or comment and open that student's profile
 | Feed post or comment authored by Jane | Jane's name and avatar link to `/profile/jane-id` |
 
 ## Verify
-- `pnpm test` covers public profile and post query field selection, ownership scoping, author IDs, and profile navigation links.
+- `pnpm test:integration` covers public profile and post query field selection, ownership scoping, and author IDs.
 - Run `pnpm typecheck` and `pnpm build`.
 - With `pnpm dev` and seeded accounts, open Jane's profile as Jane and Marcus: both see the profile, only Jane sees Edit Profile, and the posts belong to Jane. Click Jane's author name and avatar from a feed post and comment; both open `/profile/<Jane ID>`.
 - Open `/profile` and verify it does not render the profile page. Open `/profile/edit` as Marcus and verify it edits Marcus's profile only.

@@ -80,8 +80,8 @@ than `GET`, `HEAD`, or `OPTIONS`:
   exposes sign-out in the header?s profile menu.
 - The public login and signup views share the [auth page layout](students/auth-pages.md).
 - After signup the student lands on `/profile/edit`; saving there goes to
-  `/profile`. `/feed`, `/profile` and `/profile/edit` redirect to `/auth/login`
-  when signed out.
+  `/profile/:id`. `/feed`, `/profile/:id` and `/profile/edit` redirect to
+  `/auth/login` when signed out.
 
 ## Constraints & decisions
 

@@ -1,37 +1,42 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PencilSimpleIcon, UserIcon } from "@phosphor-icons/react/ssr";
 import { currentUserId } from "@project/auth";
-import { getCollege, getProfile } from "@project/domain";
+import { getCollege, getPublicProfile } from "@project/domain";
 import { buttonVariants } from "@/components/ui/button";
-import { PostList, PostListSkeleton } from "../posts/PostList";
+import { PostList, PostListSkeleton } from "../../posts/PostList";
 
 export const dynamic = "force-dynamic";
 
 const linkClass = "text-brand underline underline-offset-2";
+type PageProps = { params: Promise<{ id: string }> };
 
-async function ProfileDetails({ userId }: { userId: string }) {
-  const profile = await getProfile(userId);
+async function ProfileDetails({
+  userId,
+  owner,
+}: {
+  userId: string;
+  owner: boolean;
+}) {
+  const profile = await getPublicProfile(userId);
   if (!profile) {
     return (
-      <section className="rounded-lg border bg-card p-5">
+      <main className="rounded-lg border bg-card p-5">
         <h1 className="text-2xl font-bold">Profile not found</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          No profile exists for your current account.
-        </p>
-      </section>
+        <p className="mt-2 text-sm text-muted-foreground">No profile exists for this account.</p>
+      </main>
     );
   }
 
-  const { name, description, linkedin, github, profileUrl, collegeId } =
-    profile;
+  const { name, description, linkedin, github, profileUrl, collegeId } = profile;
   const college = collegeId ? await getCollege(collegeId) : null;
   const empty =
     !name && !description && !linkedin && !github && !profileUrl && !college;
 
   return (
+    <main className="space-y-5">
     <section
       aria-labelledby="profile-title"
       className="overflow-hidden rounded-lg border bg-card"
@@ -48,7 +53,6 @@ async function ProfileDetails({ userId }: { userId: string }) {
       <div className="px-4 pb-5 sm:px-6 sm:pb-6">
         <div className="relative -mt-9 mb-3 flex items-end justify-between gap-3 sm:-mt-11">
           <div className="grid size-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-full border-4 border-card bg-accent text-accent-foreground sm:size-[5.5rem]">
-            {/* Profile photos may come from any HTTP(S) host. */}
             {profileUrl ? (
               <img
                 src={profileUrl}
@@ -63,30 +67,30 @@ async function ProfileDetails({ userId }: { userId: string }) {
               />
             )}
           </div>
-          <Link
-            href="/profile/edit"
-            className={buttonVariants({
-              variant: "outline",
-              className: "mb-0.5",
-            })}
-          >
-            <PencilSimpleIcon aria-hidden="true" />
-            Edit Profile
-          </Link>
+          {owner && (
+            <Link
+              href="/profile/edit"
+              className={buttonVariants({
+                variant: "outline",
+                className: "mb-0.5",
+              })}
+            >
+              <PencilSimpleIcon aria-hidden="true" />
+              Edit Profile
+            </Link>
+          )}
         </div>
         <h1
           id="profile-title"
-          className="text-2xl font-bold break-words text-secondary sm:text-3xl md:text-3xl"
+          className="text-2xl font-bold break-words text-secondary sm:text-3xl"
         >
-          {name || "Your profile"}
+          {name || (owner ? "Your profile" : "CUNY student")}
         </h1>
-        {college && (
-          <p className="mt-1 text-sm text-muted-foreground">{college.name}</p>
-        )}
-        {empty && (
+        {college && <p className="mt-1 text-sm text-muted-foreground">{college.name}</p>}
+        {empty && owner && (
           <p className="mt-3 text-sm text-muted-foreground">
-            Your profile is empty. Add your name, college, a short bio, and your
-            links.
+            Your profile is empty. Add your name, college, a short bio, and
+            your links.
           </p>
         )}
         {description && (
@@ -122,45 +126,51 @@ async function ProfileDetails({ userId }: { userId: string }) {
         )}
       </div>
     </section>
+    <section
+      aria-labelledby="profile-posts-title"
+      className="rounded-lg border bg-card p-4 sm:p-6"
+    >
+      <h2
+        id="profile-posts-title"
+        className="mb-4 border-b pb-3 text-lg text-secondary"
+      >
+        {owner ? "My Posts" : "Posts"}
+      </h2>
+      <Suspense fallback={<PostListSkeleton />}>
+        <PostList userId={userId} owner={owner} />
+      </Suspense>
+    </section>
+    </main>
   );
 }
 
 function ProfileDetailsSkeleton() {
   return (
-    <div role="status" className="overflow-hidden rounded-lg border bg-card">
-      <div aria-hidden="true" className="h-28 animate-pulse bg-muted sm:h-40" />
-      <div aria-hidden="true" className="animate-pulse space-y-3 p-5">
-        <div className="h-6 w-1/3 rounded bg-muted" />
-        <div className="h-4 w-2/3 rounded bg-muted" />
+    <div className="space-y-5">
+      <div role="status" className="overflow-hidden rounded-lg border bg-card">
+        <div
+          aria-hidden="true"
+          className="h-28 animate-pulse bg-muted sm:h-40"
+        />
+        <div aria-hidden="true" className="animate-pulse space-y-3 p-5">
+          <div className="h-6 w-1/3 rounded bg-muted" />
+          <div className="h-4 w-2/3 rounded bg-muted" />
+        </div>
+        <span className="sr-only">Loading profile…</span>
       </div>
-      <span className="sr-only">Loading profile…</span>
+      <PostListSkeleton />
     </div>
   );
 }
 
-export default async function ProfilePage() {
-  const userId = await currentUserId();
+export default async function ProfilePage({ params }: PageProps) {
+  const [userId, { id: profileId }] = await Promise.all([currentUserId(), params]);
   if (!userId) redirect("/auth/login");
+  const owner = userId === profileId;
 
   return (
-    <main className="space-y-5">
-      <Suspense fallback={<ProfileDetailsSkeleton />}>
-        <ProfileDetails userId={userId} />
-      </Suspense>
-      <section
-        aria-labelledby="my-posts-title"
-        className="rounded-lg border bg-card p-4 sm:p-6"
-      >
-        <h2
-          id="my-posts-title"
-          className="mb-4 border-b pb-3 text-lg text-secondary"
-        >
-          My Posts
-        </h2>
-        <Suspense fallback={<PostListSkeleton />}>
-          <PostList userId={userId} />
-        </Suspense>
-      </section>
-    </main>
+    <Suspense fallback={<ProfileDetailsSkeleton />}>
+      <ProfileDetails userId={profileId} owner={owner} />
+    </Suspense>
   );
 }

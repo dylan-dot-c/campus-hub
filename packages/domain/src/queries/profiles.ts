@@ -11,6 +11,23 @@ export function getProfile(userId: string) {
   return prisma.profile.findUnique({ where: { studentId: userId } });
 }
 
+// Fields allowed on a public profile page. Keep this separate from getProfile,
+// which the signed-in profile editor uses.
+export function getPublicProfile(userId: string) {
+  return prisma.profile.findUnique({
+    where: { studentId: userId },
+    select: {
+      studentId: true,
+      name: true,
+      description: true,
+      linkedin: true,
+      github: true,
+      profileUrl: true,
+      collegeId: true,
+    },
+  });
+}
+
 // creates a profile with studentId
 export function createProfile(userId: string, input: CreateProfileInput) {
   return prisma.profile.create({ data: { studentId: userId, ...input } });

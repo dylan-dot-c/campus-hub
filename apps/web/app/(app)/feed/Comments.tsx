@@ -1,6 +1,7 @@
 "use client";
 
-import { ChatCircleIcon } from "@phosphor-icons/react";
+import { ChatCircleIcon, UserCircleIcon } from "@phosphor-icons/react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, type ReactNode } from "react";
@@ -9,7 +10,7 @@ import { CommentForm } from "./CommentForm";
 // Comments state diagram: docs/specs/posts/likes-comments.md
 // Comments load when opened (not with the feed), oldest first.
 
-export type FeedComment = { id: string; content: string; createdAt: string; author: { name: string } };
+export type FeedComment = { id: string; content: string; createdAt: string; author: { id: string; name: string; profileUrl: string | null } };
 
 type Props = { postId: string; initialCount: number; children: ReactNode };
 
@@ -85,7 +86,12 @@ export function Comments({ postId, initialCount, children }: Props) {
               <ul className="space-y-2">
                 {comments.map((comment) => (
                   <li key={comment.id} className="rounded-md bg-card p-3">
-                    <strong className="font-semibold wrap-anywhere text-secondary">{comment.author.name}</strong>
+                    <div className="flex items-center gap-2">
+                      <Link href={`/profile/${comment.author.id}`} aria-label={`${comment.author.name}'s profile`} className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-accent text-accent-foreground">
+                        {comment.author.profileUrl ? <img src={comment.author.profileUrl} alt="" className="size-full object-cover" /> : <UserCircleIcon aria-hidden="true" className="size-5" />}
+                      </Link>
+                      <Link href={`/profile/${comment.author.id}`} className="font-semibold wrap-anywhere text-secondary hover:underline">{comment.author.name}</Link>
+                    </div>
                     <p className="mt-1 wrap-anywhere whitespace-pre-line">{comment.content}</p>
                   </li>
                 ))}

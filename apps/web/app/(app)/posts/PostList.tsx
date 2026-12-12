@@ -1,17 +1,17 @@
-import { listPosts, photoUrl } from "@project/domain";
+import { listProfilePosts, photoUrl } from "@project/domain";
 import { PostComposerTrigger } from "./PostComposer";
 import { PostImage } from "./PostImage";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "America/New_York" });
 
-export async function PostList({ userId }: { userId: string }) {
-  const posts = await listPosts(userId);
+export async function PostList({ userId, owner = true }: { userId: string; owner?: boolean }) {
+  const posts = await listProfilePosts(userId);
 
   if (posts.length === 0) {
     return (
-      <div className="space-y-3 rounded-md border border-dashed bg-muted/40 px-4 py-6 text-center">
+        <div className="space-y-3 rounded-md border border-dashed bg-muted/40 px-4 py-6 text-center">
         <p className="text-sm text-muted-foreground">No posts yet.</p>
-        <PostComposerTrigger variant="outline">Write your first post</PostComposerTrigger>
+        {owner && <PostComposerTrigger variant="outline">Write your first post</PostComposerTrigger>}
       </div>
     );
   }
@@ -37,7 +37,7 @@ export async function PostList({ userId }: { userId: string }) {
 export function PostListSkeleton() {
   return (
     <div role="status">
-      <p className="sr-only">Loading your posts…</p>
+      <p className="sr-only">Loading posts…</p>
       <ul aria-hidden="true" className="grid gap-4 lg:grid-cols-2">
         {[1, 2].map((item) => (
           <li key={item} className="animate-pulse space-y-2 rounded-md border p-4">

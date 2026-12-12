@@ -94,7 +94,7 @@ describe("POST /api/posts/:id/comments", () => {
     const res = await post(JSON.stringify({ content: "  Try the 3rd floor  " }));
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({
-      comment: { id: expect.any(String), content: "Try the 3rd floor", createdAt: expect.any(String), author: { name: "Jane Doe" } },
+      comment: { id: expect.any(String), content: "Try the 3rd floor", createdAt: expect.any(String), author: { id: "jane", name: "Jane Doe", profileUrl: null } },
     });
     expect(await prisma.comment.findMany({ select: { studentId: true } })).toEqual([{ studentId: "jane" }]);
   });

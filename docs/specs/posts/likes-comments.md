@@ -54,7 +54,7 @@ attention each post got and whether you already liked it.
   and `author.profileUrl` is the public avatar URL, or `null`. No email,
   password hash, or other profile fields are returned.
 - Any signed-in student can read and write comments on any post. This is a
-  public social read of comments and of the commenter's profile name only,
+  public social read of comments and of the commenter's public profile identity,
   allowed because this spec says so (see AGENTS.md ground rules).
 
 ### Feed

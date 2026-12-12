@@ -38,7 +38,7 @@ export default async function AppLayout({
                   <PlusIcon aria-hidden="true" weight="bold" />
                   <span className="hidden md:block">Create Post</span>
                 </PostComposerTrigger>
-                <AccountMenu />
+                <AccountMenu userId={userId} />
               </>
             ) : (
               <Link
@@ -60,7 +60,7 @@ export default async function AppLayout({
       >
         {userId && (
           <div>
-            <AppNavigation />
+            <AppNavigation userId={userId} />
           </div>
         )}
         <div className="min-w-0">{children}</div>
