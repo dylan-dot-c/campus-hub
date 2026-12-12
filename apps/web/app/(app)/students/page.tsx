@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { UserCircleIcon } from "@phosphor-icons/react/ssr";
 import { currentUserId } from "@project/auth";
 import { listColleges, listDirectoryStudents } from "@project/domain";
 
@@ -72,22 +73,35 @@ export default async function StudentsPage({ searchParams }: PageProps) {
         >
           {students.map((student) => (
             <li key={student.studentId} className="min-w-0">
-              <article className="flex h-full min-h-28 min-w-0 flex-col justify-center gap-1 rounded-lg border bg-card p-4">
+              <article className="flex h-full min-h-28 min-w-0 items-center gap-3 rounded-lg border bg-card p-4">
                 <Link
                   href={`/profile/${student.studentId}`}
-                  className="truncate font-semibold text-secondary hover:underline"
+                  aria-label={`${student.name?.trim() || "CUNY student"}'s profile`}
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                 >
-                  {student.name?.trim() || "CUNY student"}
+                  <UserCircleIcon
+                    aria-hidden="true"
+                    className="size-6"
+                    weight="duotone"
+                  />
                 </Link>
-                <p className="truncate text-sm text-muted-foreground">
-                  {student.college?.name || "College not set"}
-                </p>
-                <p
-                  title={student.description ?? undefined}
-                  className="truncate text-sm text-muted-foreground"
-                >
-                  {student.description?.trim() || "No description yet"}
-                </p>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Link
+                    href={`/profile/${student.studentId}`}
+                    className="block truncate font-semibold text-secondary hover:underline"
+                  >
+                    {student.name?.trim() || "CUNY student"}
+                  </Link>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {student.college?.name || "College not set"}
+                  </p>
+                  <p
+                    title={student.description ?? undefined}
+                    className="truncate text-sm text-muted-foreground"
+                  >
+                    {student.description?.trim() || "No description yet"}
+                  </p>
+                </div>
               </article>
             </li>
           ))}
