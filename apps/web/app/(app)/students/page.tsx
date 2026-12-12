@@ -83,7 +83,7 @@ export default async function StudentsPage({ searchParams }: PageProps) {
                     <img
                       src={student.profileUrl}
                       alt=""
-                      className="size-full rounded-full object-cover"
+                      className="w-9 h-9 rounded-full object-contain"
                     />
                   ) : (
                     <UserCircleIcon
