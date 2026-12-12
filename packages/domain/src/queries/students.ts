@@ -46,6 +46,7 @@ export function listDirectoryStudents(collegeId?: string) {
     select: {
       studentId: true,
       name: true,
+      profileUrl: true,
       description: true,
       college: { select: { name: true } },
     },

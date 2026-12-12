@@ -25,7 +25,7 @@ beforeAll(async () => {
   });
   await prisma.profile.createMany({
     data: [
-      { studentId: "directory-zoe", name: "Zoe Li", description: "A long bio that should be clipped in the UI.", collegeId: "directory-bmcc" },
+      { studentId: "directory-zoe", name: "Zoe Li", profileUrl: "https://example.test/zoe.jpg", description: "A long bio that should be clipped in the UI.", collegeId: "directory-bmcc" },
       { studentId: "directory-ana", name: "Ana Ruiz", description: "Hello classmates.", collegeId: "directory-qc" },
       { studentId: "directory-maya", name: null, description: null },
     ],
@@ -41,14 +41,17 @@ describe("student directory query", () => {
     expect(directory[0]).toEqual({
       studentId: "directory-ana",
       name: "Ana Ruiz",
+      profileUrl: null,
       description: "Hello classmates.",
       college: { name: "Queens College" },
     });
-    expect(Object.keys(directory[0]!).sort()).toEqual(["college", "description", "name", "studentId"]);
+    expect(Object.keys(directory[0]!).sort()).toEqual(["college", "description", "name", "profileUrl", "studentId"]);
     expect(Object.keys(directory[0]!.college!)).toEqual(["name"]);
 
     const serialized = JSON.stringify(directory);
-    for (const privateValue of ["@cuny.edu", "secret-", "passwordHash", "github", "profileUrl", "borough"]) {
+    expect(directory.find((student) => student.studentId === "directory-zoe")?.profileUrl)
+      .toBe("https://example.test/zoe.jpg");
+    for (const privateValue of ["@cuny.edu", "secret-", "passwordHash", "github", "borough"]) {
       expect(serialized).not.toContain(privateValue);
     }
   });

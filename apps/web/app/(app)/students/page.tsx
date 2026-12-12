@@ -79,11 +79,19 @@ export default async function StudentsPage({ searchParams }: PageProps) {
                   aria-label={`${student.name?.trim() || "CUNY student"}'s profile`}
                   className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                 >
-                  <UserCircleIcon
-                    aria-hidden="true"
-                    className="size-6"
-                    weight="duotone"
-                  />
+                  {student.profileUrl ? (
+                    <img
+                      src={student.profileUrl}
+                      alt=""
+                      className="size-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <UserCircleIcon
+                      aria-hidden="true"
+                      className="size-6"
+                      weight="duotone"
+                    />
+                  )}
                 </Link>
                 <div className="min-w-0 flex-1 space-y-1">
                   <Link
