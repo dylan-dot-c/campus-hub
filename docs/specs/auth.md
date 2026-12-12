@@ -76,7 +76,7 @@ than `GET`, `HEAD`, or `OPTIONS`:
 
 - `/auth/login`: email + password form posting to `POST /api/sessions`; on
   success it navigates to `/feed`; on 401 it shows one generic error.
-- The signed-in layout shows Feed and Profile in the shared navigation and
+- The signed-in layout shows Feed, Profile, and Students in the shared navigation and
   exposes sign-out in the header?s profile menu.
 - The public login and signup views share the [auth page layout](students/auth-pages.md).
 - After signup the student lands on `/profile/edit`; saving there goes to

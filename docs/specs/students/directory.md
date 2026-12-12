@@ -8,13 +8,13 @@ Students need a consistent way to discover classmates by college and open their 
 
 ## Where it lives
 - `apps/web/app/(app)/students/page.tsx`: directory and college filter
-- `apps/web/components/AppNavigation.tsx`: Students tab
+- `apps/web/components/AppNavigation.tsx`: Students destination in shared navigation
 - `packages/domain/src/queries/students.ts`: public directory query
 - `tests/integration/student-directory.test.ts`: directory field selection and filtering
 
 ## Behavior
 - A signed-in student opens `/students`; signed-out visitors are redirected to `/auth/login`.
-- The directory lists profiles alphabetically by name and links each name to `/profile/:id`.
+- The directory lists named profiles alphabetically and profiles without names last; ties use student ID order. Each name links to `/profile/:id`.
 - Each entry shows a name, college, and description. Missing names display as "CUNY student"; missing colleges and descriptions display as "College not set" and "No description yet".
 - A description is displayed on one line and truncated with an ellipsis when it is longer than the available width. Directory entries use the same layout and field positions.
 - The college filter offers all colleges and each shared college. Submitting the filter reloads `/students?college=<college ID>` and shows students whose profile has that college. Selecting all colleges clears the filter.
