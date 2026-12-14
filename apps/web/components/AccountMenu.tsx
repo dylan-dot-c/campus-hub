@@ -6,7 +6,7 @@ import { useRef } from "react";
 import SignOutButton from "@/components/SignOutButton";
 import { buttonVariants } from "@/components/ui/button";
 
-export function AccountMenu() {
+export function AccountMenu({ userId }: { userId: string }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
 
@@ -36,7 +36,7 @@ export function AccountMenu() {
           <HouseIcon aria-hidden="true" />
           Feed
         </Link>
-        <Link href="/profile" onClick={close} className={buttonVariants({ variant: "ghost", className: "justify-start" })}>
+        <Link href={`/profile/${userId}`} onClick={close} className={buttonVariants({ variant: "ghost", className: "justify-start" })}>
           <UserIcon aria-hidden="true" />
           Profile
         </Link>

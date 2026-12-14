@@ -15,7 +15,7 @@ export async function PATCH(req: Request) {
     const parsed = UpdateProfile.safeParse(body);
     if (!parsed.success) return error(400, "VALIDATION", parsed.error.issues[0]?.message ?? "Invalid input");
     const profile = await updateProfile(userId, parsed.data);
-    revalidatePath("/profile");
+    revalidatePath(`/profile/${userId}`);
     return Response.json({ profile });
   } catch (cause) {
     const code = (cause as { code?: string })?.code;

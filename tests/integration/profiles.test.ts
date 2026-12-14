@@ -8,12 +8,16 @@ type PrismaClient = import("@project/db").PrismaClient;
 let prisma: PrismaClient;
 let patch: typeof import("../../apps/web/app/api/profiles/me/route").PATCH;
 let getProfile: typeof import("../../packages/domain/src/queries/profiles").getProfile;
+let getPublicProfile: typeof import("../../packages/domain/src/queries/profiles").getPublicProfile;
+let listPosts: typeof import("../../packages/domain/src/queries/posts").listPosts;
 
 beforeAll(async () => {
   process.env.PGLITE_DATA_DIR = "memory://";
   delete process.env.DATABASE_URL;
   prisma = (await import("@project/db")).prisma;
   ({ getProfile } = await import("../../packages/domain/src/queries/profiles"));
+  ({ getPublicProfile } = await import("../../packages/domain/src/queries/profiles"));
+  ({ listPosts } = await import("../../packages/domain/src/queries/posts"));
   ({ PATCH: patch } = await import("../../apps/web/app/api/profiles/me/route"));
   await prisma.student.create({ data: { id: "profile-owner", email: "owner@cuny.edu", passwordHash: "test", profile: { create: {} } } });
   await prisma.student.create({ data: { id: "profile-other", email: "other@cuny.edu", passwordHash: "test", profile: { create: { description: "Private edits" } } } });
@@ -81,5 +85,27 @@ describe("profile editing endpoint", () => {
       expect(response.status).toBe(500);
       expect(await response.json()).toEqual({ error: { code: "INTERNAL_ERROR", message: "Could not save profile. Try again." } });
     } finally { spy.mockRestore(); }
+  });
+});
+
+describe("public profile queries", () => {
+  it("returns only public profile fields by student id", async () => {
+    const profile = await getPublicProfile("profile-other");
+    expect(profile).toMatchObject({ studentId: "profile-other", description: "Private edits" });
+    expect(Object.keys(profile!).sort()).toEqual(["collegeId", "description", "github", "linkedin", "name", "profileUrl", "studentId"]);
+    expect(JSON.stringify(profile)).not.toMatch(/email|passwordHash|createdAt|updatedAt/);
+  });
+
+  it("returns null for an unknown profile id", async () => {
+    expect(await getPublicProfile("unknown-profile")).toBeNull();
+  });
+
+  it("lists only posts belonging to the requested profile id", async () => {
+    await prisma.post.createMany({ data: [
+      { studentId: "profile-owner", title: "Owner post", content: "" },
+      { studentId: "profile-other", title: "Other post", content: "" },
+    ] });
+    expect((await listPosts("profile-owner")).map((post) => post.title)).toEqual(["Owner post"]);
+    expect((await listPosts("profile-other")).map((post) => post.title)).toEqual(["Other post"]);
   });
 });

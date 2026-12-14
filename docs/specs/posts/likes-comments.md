@@ -48,16 +48,17 @@ attention each post got and whether you already liked it.
   Anything else fails `CreateComment`. Unknown fields, including
   `studentId` and `postId`, are rejected.
 - `GET /api/posts/:id/comments` returns all of the post's comments, oldest
-  first, as `{ comments: [{ id, content, createdAt, author: { name } }] }`.
+  first, as `{ comments: [{ id, content, createdAt, author: { id, name, profileUrl } }] }`.
 - `author.name` is the commenter's profile `name`. A commenter with no name
-  shows as "CUNY student". No other student data (id, email, the rest of
-  the profile) is returned.
+  shows as "CUNY student". `author.id` is the public profile URL identifier
+  and `author.profileUrl` is the public avatar URL, or `null`. No email,
+  password hash, or other profile fields are returned.
 - Any signed-in student can read and write comments on any post. This is a
-  public social read of comments and of the commenter's profile name only,
+  public social read of comments and of the commenter's public profile identity,
   allowed because this spec says so (see AGENTS.md ground rules).
 
 ### Feed
-- Each post in `GET /api/feed` also has `author: { name }` (same name and
+- Each post in `GET /api/feed` also has `author: { id, name, profileUrl }` (same name and
   fallback as comments), `likeCount`, `commentCount` and `likedByMe`
   (whether the current student liked it). Order and the limit of 50 are
   unchanged ([feed](feed.md)).
@@ -80,7 +81,8 @@ attention each post got and whether you already liked it.
 
 ## UI states
 
-Each post on `/feed` shows a like button with the like count, and a
+Each post on `/feed` shows the author's name and avatar as links to
+`/profile/:id`, as well as a like button with the like count and a
 "Comments (n)" button that opens the post's comments below it.
 
 ### The like button
@@ -139,7 +141,7 @@ stateDiagram-v2
 |---|---|
 | `closed` | Only the "Comments (n)" button (`aria-expanded="false"`). |
 | `loading` | A grey skeleton of two comment lines. |
-| `hasData` | Each comment, oldest first: the author's name in bold, then the text. The comment form is below. |
+| `hasData` | Each comment, oldest first: the author's linked name and avatar, then the text. The comment form is below. |
 | `empty` | "No comments yet. Be the first." and the comment form. |
 | `error` | "Couldn't load comments" with a Retry button. |
 
@@ -195,7 +197,7 @@ Arrows tested:
 | POST comment `not json` | 400 `BAD_JSON` |
 | Comments posted by Marcus, then Priya | `GET` returns Marcus's first, then Priya's, with `author.name` "Marcus Lee" and "Priya Shah" |
 | Commenter's profile has no name | `author.name` is "CUNY student" |
-| Any comment in the response | Keys are exactly `id`, `content`, `createdAt`, `author`; `author` has only `name` |
+| Any comment in the response | Keys are exactly `id`, `content`, `createdAt`, `author`; `author` has only `id`, `name`, and `profileUrl` |
 | Signed out, any of the four routes | 401 `UNAUTHENTICATED` |
 
 ## Verify
@@ -227,9 +229,10 @@ Arrows tested:
   request can't flip the like back by accident.
 - `Like` and `Comment` rows are deleted with their post or student
   (`ON DELETE CASCADE`). Neither has `deletedAt`, so there is no soft delete.
-- Comment authors are read through `Profile.name` only, with `select`, so
-  `studentId` and email can't leak. Profile is the teammate's model; this
-  feature only reads `name`.
+- Comment authors are read through an explicit select of `Student.id` and
+  `Profile.name` and `Profile.profileUrl`, so email, password hash, and
+  other profile fields can't leak. The public ID exists to link to the
+  profile page described by [view profile](../profiles/view-profile.md).
 - Feed counts come from Prisma `_count` and a filtered `likes` relation in
   the same `listFeed` query, so the feed stays one query.
 - Comments load when opened, not with the feed, so the feed stays small.

@@ -1,5 +1,6 @@
 ﻿import { UserCircleIcon } from "@phosphor-icons/react/ssr";
 import { listFeed } from "@project/domain";
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PostImage } from "../posts/PostImage";
@@ -31,11 +32,11 @@ export async function FeedList({ userId }: { userId: string }) {
             <CardContent>
               <article className="space-y-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                    <UserCircleIcon aria-hidden="true" className="size-6" />
-                  </span>
+                  <Link href={`/profile/${post.author.id}`} aria-label={`${post.author.name}'s profile`} className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-accent text-accent-foreground">
+                    {post.author.profileUrl ? <img src={post.author.profileUrl} alt="" className="size-full object-cover" /> : <UserCircleIcon aria-hidden="true" className="size-6" />}
+                  </Link>
                   <div className="min-w-0">
-                    <p className="font-semibold wrap-anywhere text-secondary">{post.author.name}</p>
+                    <Link href={`/profile/${post.author.id}`} className="font-semibold wrap-anywhere text-secondary hover:underline">{post.author.name}</Link>
                     <time dateTime={post.createdAt.toISOString()} className="block text-xs text-muted-foreground">
                       {postDate.format(post.createdAt)}
                     </time>

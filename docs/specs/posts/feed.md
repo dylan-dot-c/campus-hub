@@ -9,8 +9,8 @@ their own posts. The feed puts every student's posts on one page.
 
 ## Where it lives
 - `packages/domain/src/queries/posts.ts`: `listFeed(userId)`
-- `packages/domain/src/queries/author.ts`: the author's name, with the
-  "CUNY student" fallback
+- `packages/domain/src/queries/author.ts`: the author's public profile ID,
+  display name, and avatar URL
 - `apps/web/app/api/feed/route.ts`: `GET /api/feed`
 - `apps/web/app/(app)/posts/Post.tsx`: the form in the shared [post composer](posts.md)
 - `apps/web/app/(app)/layout.tsx`: the shared signed-in header and navigation, plus the responsive space reserved to the right of the feed
@@ -24,13 +24,13 @@ their own posts. The feed puts every student's posts on one page.
 - `GET /api/feed` returns the 50 newest posts from all students, newest
   first, as `{ posts: [...] }`.
 - Each post has only `id`, `title`, `content`, `createdAt`, `photoUrl`,
-  `author: { name }`, and `likeCount`, `commentCount` and `likedByMe`
+  `author: { id, name, profileUrl }`, and `likeCount`, `commentCount` and `likedByMe`
   ([likes and comments](likes-comments.md)).
 - `photoUrl` is `/api/photos/<blob name>` for a post with a photo
   ([posts](posts.md)), or `null`. The raw `photo` blob name is not returned.
 - `author.name` is the author's profile `name`, or "CUNY student" when it is
-  empty or there is no profile. No other student data (id, email, the rest
-  of the profile) is returned.
+  empty or there is no profile. Author ID and avatar URL support links to
+  public profiles; email, password hash, and other profile fields are not returned.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
@@ -43,7 +43,7 @@ their own posts. The feed puts every student's posts on one page.
   Create Post in the shared header opens the composer over the feed.
   After publishing, the dialog closes and the list refreshes with the new
   post first, without a full page reload.
-- Each post is a card with the author name, date, title, content, and its
+- Each post is a card with the author's linked name and avatar, date, title, content, and its
   photo when available. A like control and a comment control show the
   existing counts. Comments expand within their post card, following
   [likes and comments](likes-comments.md).
@@ -99,7 +99,7 @@ Arrows tested:
 | Jane and Sam each have posts; Sam's is newer | 200, Sam's post first, then Jane's |
 | 51 posts exist | 200, the 50 newest; the oldest is left out |
 | No posts exist | 200, `{ "posts": [] }` |
-| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt`, `photoUrl`, `author`, `likeCount`, `commentCount`, `likedByMe`; `author` has only `name` |
+| Any post in the response | Keys are exactly `id`, `title`, `content`, `createdAt`, `photoUrl`, `author`, `likeCount`, `commentCount`, `likedByMe`; `author` has only `id`, `name`, and `profileUrl` |
 | Post with photo `p1/quad.png` | `photoUrl` is `/api/photos/p1/quad.png` |
 | Post without a photo | `photoUrl` is `null` |
 | Author's profile has no name | `author.name` is "CUNY student" |

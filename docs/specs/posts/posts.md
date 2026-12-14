@@ -17,8 +17,9 @@ Order: "newest first," so the feed has a clear order.
 - `apps/web/app/api/posts/route.ts`: `GET` and `POST /api/posts`
 - `apps/web/app/(app)/posts/Post.tsx`: the shared create-post form
 - `apps/web/app/(app)/posts/PostComposer.tsx`: the shadcn dialog and triggers in the signed-in shell
-- `apps/web/app/(app)/posts/PostList.tsx`: the student's own posts, rendered on
-  the server, plus `PostListSkeleton` for loading; shown on `/profile`
+- `apps/web/app/(app)/posts/PostList.tsx`: the viewed student's posts via
+  `listProfilePosts`, rendered
+  on the server, plus `PostListSkeleton` for loading; shown on `/profile/:id`
 - `apps/web/app/(app)/posts/page.tsx`: `/posts`, which redirects to `/feed`
 - `packages/domain/tests/post-schema.test.ts`: schema tests
 - `tests/integration/post-photo.test.ts`: create-with-photo route tests
@@ -70,8 +71,9 @@ Order: "newest first," so the feed has a clear order.
   `router.refresh()`. A student stays on the same page. Feed and Profile
   show the new post first, and failures leave the dialog open with the draft
   intact. The dialog stays open while publishing.
-- The current student's own posts, newest first (title, date, content, and optional
-  photo), are listed on `/profile` with `PostList`. The list has its own
+- The posts belonging to the viewed profile, newest first (title, date,
+  content, and optional photo), are listed on `/profile/:id` with `PostList`.
+  Only the owner sees the empty-state composer action. The list has its own
   loading, empty, and error states (see UI states).
 - `/posts` redirects to `/feed` for old links and bookmarks; `/feed` sends a
   signed-out visitor to `/auth/login`. The header has no separate link to it.
@@ -85,13 +87,13 @@ Order: "newest first," so the feed has a clear order.
 
 ## UI states
 
-### Reading: your own post list on /profile
+### Reading: posts on /profile/:id
 
 ```mermaid
 stateDiagram-v2
     title PostList - State Diagram
 
-    [*] --> loading: open /profile
+    [*] --> loading: open /profile/:id
     loading --> hasData: 1+ posts
     loading --> empty: 0 posts
     loading --> error: list can't load
@@ -104,18 +106,18 @@ stateDiagram-v2
 |---|---|
 | `loading` | The form, ready to use, with a grey skeleton of three post cards below it where the list will go. |
 | `hasData` | One card per post, newest first, with a title, date, content, and optional photo. |
-| `empty` | "No posts yet" and a "Write your first post" button that opens the shared composer. |
-| `error` | The `/profile` error card, "Couldn't load your profile", with a Retry button that fetches the page again (see [view-profile](../profiles/view-profile.md)). |
+| `empty` | "No posts yet"; the profile owner also sees a "Write your first post" button that opens the shared composer. |
+| `error` | The `/profile/:id` error card, "Couldn't load your profile", with a Retry button that fetches the page again (see [view-profile](../profiles/view-profile.md)). |
 
 Arrows tested:
-- `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/profile`.
+- `[*] --> loading`: In DevTools, throttle the network to Slow 4G, then reload `/profile/<id>`.
 - `loading --> hasData`: Sign in as Jane (`jane.doe@qc.cuny.edu`), create a
-  post, then reload `/profile`.
+  post, then reload `/profile/<Jane ID>`.
 - `loading --> empty`: Sign up a new student at `/auth/signup`, sign in as them,
-  and open `/profile`.
-- `loading --> error`: Run `pnpm dev:web` (no database), then reload `/profile`.
+  and open `/profile/<their ID>`.
+- `loading --> error`: Run `pnpm dev:web` (no database), then reload `/profile/<id>`.
 - `error --> loading`: Start `pnpm dev` again, then press Retry.
-- `empty --> hasData` and `hasData --> hasData`: Publish from `/profile`. The dialog closes and the new post
+- `empty --> hasData` and `hasData --> hasData`: Publish from your profile. The dialog closes and the new post
   appears at the top of My Posts.
 
 ### Writing: the post form
@@ -150,7 +152,7 @@ Arrows tested:
   browser's `required` message instead.)
 - `posting --> empty` (201): On `/feed`, post as Jane; the dialog closes and
   the post appears at the top of the feed without a full reload. It appears
-  first under My Posts when Jane opens `/profile`.
+  first under My Posts when Jane opens `/profile/<Jane ID>`.
 - `posting --> error` (400): Enter a title longer than 120 characters and submit.
 - `posting --> error` (network fail): Stop `pnpm dev` after opening `/feed`, then submit.
 - `posting --> error` (timeout): In DevTools → Network, add a custom throttle
@@ -220,7 +222,7 @@ sends a request.
 - The list is read on the server (`PostList` is a Server Component): it
   depends only on who is signed in, which the server already knows, so the
   posts arrive with the HTML.
-- On `/feed` and `/profile` the list's loading state is a `<Suspense>`
+- On `/feed` and `/profile/:id` the list's loading state is a `<Suspense>`
   boundary around the list. The shared composer stays usable while either list loads.
 - One form component, not a copy per page: the photo checks, timeout and
   error handling stay in one place. It refreshes with `router.refresh()`,
@@ -248,7 +250,7 @@ sends a request.
 
 ## Out of scope
 - Editing, deleting, or viewing a single post: no spec yet.
-- Likes and comments in the student's own list on `/profile`: not built
+- Likes and comments in profile post lists: not built
   yet. Photos show there and on [the feed](feed.md) through the shared
   `PostImage` component.
 - Photos on comments: comments never have photos.
