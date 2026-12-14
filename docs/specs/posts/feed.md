@@ -34,7 +34,7 @@ their own posts. The feed puts every student's posts on one page.
 - Posts are readable by every signed-in student. This is a public social
   read, allowed because this spec says so (see AGENTS.md ground rules).
 - A signed-out request returns 401 `UNAUTHENTICATED`.
-- The feed uses three columns at 1280px and wider: the shared Feed/Profile
+- The feed uses three columns at 1280px and wider: the shared Feed/Profile/Students
   navigation on the left, the feed in the center, and a blank right column
   reserved for future features. From 768px to 1279px, the navigation and
   feed share two columns. Below 768px, the feed takes the full content

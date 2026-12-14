@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { HouseIcon, UserIcon } from "@phosphor-icons/react";
+import { HouseIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,12 +9,13 @@ export function AppNavigation({ userId }: { userId: string }) {
   const items = [
     { href: "/feed", label: "Feed", icon: HouseIcon },
     { href: `/profile/${userId}`, label: "Profile", icon: UserIcon },
+    { href: "/students", label: "Students", icon: UsersIcon },
   ];
 
   return (
     <nav
       aria-label="Campus navigation"
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 gap-2 border-t bg-card px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:sticky md:top-5 md:grid-cols-1 md:rounded-lg md:border md:p-2"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 gap-2 border-t bg-card px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:sticky md:top-5 md:grid-cols-1 md:rounded-lg md:border md:p-2"
     >
       {items.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (label === "Profile" && pathname.startsWith("/profile/"));

@@ -38,6 +38,22 @@ export function getStudent(userId: string) {
   return prisma.student.findUnique({ where: { id: userId }, select: publicFields });
 }
 
+// Public directory fields are read from Profile, never from Student. The
+// owning feature spec explicitly permits the profile ID, name, bio, college.
+export function listDirectoryStudents(collegeId?: string) {
+  return prisma.profile.findMany({
+    where: collegeId ? { collegeId } : undefined,
+    select: {
+      studentId: true,
+      name: true,
+      profileUrl: true,
+      description: true,
+      college: { select: { name: true } },
+    },
+    orderBy: [{ name: "asc" }, { studentId: "asc" }],
+  });
+}
+
 // creates a student with a hashed password
 export function createStudent(input: CreateStudentInput) {
   return prisma.student.create({

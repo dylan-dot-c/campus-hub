@@ -1,4 +1,5 @@
 import { currentUserId } from "@project/auth";
+import { getProfileAvatar } from "@project/domain";
 import { MAX_ATTACHMENT_BYTES } from "@project/services";
 import { ChatsCircleIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
@@ -13,6 +14,7 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const userId = await currentUserId();
+  const profileAvatar = userId ? await getProfileAvatar(userId) : null;
 
   const shell = (
     <div className="min-h-dvh bg-muted/70">
@@ -38,7 +40,10 @@ export default async function AppLayout({
                   <PlusIcon aria-hidden="true" weight="bold" />
                   <span className="hidden md:block">Create Post</span>
                 </PostComposerTrigger>
-                <AccountMenu userId={userId} />
+                <AccountMenu
+                  userId={userId}
+                  profileUrl={profileAvatar?.profileUrl ?? null}
+                />
               </>
             ) : (
               <Link
